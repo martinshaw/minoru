@@ -1,6 +1,6 @@
 # Articles
 
-Articles are database records managed in the Filament panel. Article types, articles, and tags are created with scaffold commands or in the panel.
+Articles and tags are database records managed in the Filament panel. Article types are PHP classes. Minoru discovers them and syncs each class into the article type table so articles keep their type id.
 
 ## Scaffold
 
@@ -10,6 +10,43 @@ php artisan minoru:make:article "Opening note" --type=journal
 php artisan minoru:make:article "Themed note" --type=journal --theme
 php artisan minoru:make:article-tag Process
 ```
+
+```php
+use Minoru\Laravel\Articles\ArticleType;
+
+class Journal extends ArticleType
+{
+    public static function name(): string
+    {
+        return 'Journal';
+    }
+
+    public static function slug(): string
+    {
+        return 'journal';
+    }
+
+    public static function themingFile(): string
+    {
+        return 'themes/journal.css';
+    }
+}
+```
+
+Discovery paths live in `config/minoru.php`:
+
+```php
+'articles' => [
+    'types' => [
+        'discover_in' => app_path('Minoru/ArticleTypes'),
+        'discover_namespace' => 'App\\Minoru\\ArticleTypes',
+    ],
+],
+```
+
+`minoru:make:article-type` writes the class and scaffolds `resources/js/minoru/themes/{slug}.css`. The panel lists article types and opens a read-only view. Name, slug, and theming path come from the class.
+
+On an existing install, sync matches current type rows to classes by slug and updates the name and theming path from the class. A database type that still has articles and no class stays linked, and it cannot be chosen for new articles. Import fails a row whose type slug is unknown or not discovered.
 
 The first article type or article scaffolds the React article components, hooks, and the app theming file into `resources/js/minoru`. A type always gets a theming file under its slug. An article gets a theming file only when `--theme` is set. `minoru:generate` refreshes the generated components and hooks and leaves hand-edited theming files alone.
 

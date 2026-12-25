@@ -5,6 +5,7 @@ namespace Minoru\Laravel\Support;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Minoru\Laravel\Articles\ArticleTypeRegistry;
 use Minoru\Laravel\Models\Article;
 use Minoru\Laravel\Models\ArticleTag;
 use Minoru\Laravel\Models\ArticleType;
@@ -112,7 +113,6 @@ class ArticleTransfer
         $uuid = is_string($row['uuid'] ?? null) ? $row['uuid'] : '';
         $name = trim((string) ($row['name'] ?? ''));
         $typeSlug = trim((string) data_get($row, 'type.slug', ''));
-        $typeName = trim((string) data_get($row, 'type.name', ''));
 
         if (! Str::isUuid($uuid) || $name === '' || $typeSlug === '') {
             return 'failed';
@@ -130,11 +130,12 @@ class ArticleTransfer
             return 'failed';
         }
 
-        return DB::transaction(function () use ($row, $existing, $uuid, $name, $slug, $typeSlug, $typeName): string {
-            $type = ArticleType::query()->firstOrCreate(
-                ['slug' => $typeSlug],
-                ['name' => $typeName !== '' ? $typeName : $typeSlug],
-            );
+        return DB::transaction(function () use ($row, $existing, $uuid, $name, $slug, $typeSlug): string {
+            $type = ArticleType::query()->where('slug', $typeSlug)->first();
+
+            if (! $type || ! app(ArticleTypeRegistry::class)->isDiscovered($typeSlug)) {
+                return 'failed';
+            }
 
             $attributes = [
                 'article_type_id' => $type->id,

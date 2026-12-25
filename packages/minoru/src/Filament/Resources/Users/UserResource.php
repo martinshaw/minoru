@@ -29,6 +29,8 @@ class UserResource extends Resource
 
     protected static ?string $navigationLabel = 'Users';
 
+    protected static string|\UnitEnum|null $navigationGroup = 'System';
+
     protected static ?string $modelLabel = 'User';
 
     protected static ?string $recordTitleAttribute = 'name';

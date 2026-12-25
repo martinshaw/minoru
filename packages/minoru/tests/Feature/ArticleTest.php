@@ -2,8 +2,10 @@
 
 use Filament\Actions\Testing\TestAction;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 use Livewire\Livewire;
 use Minoru\Laravel\Ai\ArticleSeoAgent;
+use Minoru\Laravel\Articles\ArticleTypeRegistry;
 use Minoru\Laravel\Filament\Resources\Articles\Pages\CreateArticle;
 use Minoru\Laravel\Filament\Resources\Articles\Pages\EditArticle;
 use Minoru\Laravel\Filament\Resources\Articles\Pages\ListArticles;
@@ -17,10 +19,9 @@ use Minoru\Laravel\Tests\Fixtures\User;
 
 function articleType(string $name = 'Journal'): ArticleType
 {
-    return ArticleType::query()->create([
-        'name' => $name,
-        'slug' => '',
-    ]);
+    app(ArticleTypeRegistry::class)->sync();
+
+    return ArticleType::query()->where('slug', Str::slug($name))->firstOrFail();
 }
 
 function publishedArticle(ArticleType $type, array $overrides = []): Article
@@ -41,11 +42,10 @@ it('generates a slug on the first save and keeps it after a later name change', 
 
     $type->update(['name' => 'Journal renamed']);
 
-    expect($type->fresh()->slug)->toBe('journal');
+    app(ArticleTypeRegistry::class)->sync();
 
-    $type->update(['slug' => 'studio-journal']);
-
-    expect($type->fresh()->slug)->toBe('studio-journal');
+    expect($type->fresh()->slug)->toBe('journal')
+        ->and($type->fresh()->name)->toBe('Journal');
 });
 
 it('extracts plain text from article html', function () {
@@ -344,7 +344,14 @@ it('saves article HTML source from the panel editor', function () {
 
 it('scaffolds article types, articles, and theme files', function () {
     $output = sys_get_temp_dir().'/minoru-articles-'.uniqid();
-    config(['minoru.frontend.output' => $output]);
+    $types = sys_get_temp_dir().'/minoru-article-types-'.uniqid();
+    config([
+        'minoru.frontend.output' => $output,
+        'minoru.articles.types.classes' => [],
+        'minoru.articles.types.discover_in' => $types,
+        'minoru.articles.types.discover_namespace' => 'Minoru\\Laravel\\Tests\\GeneratedTypes',
+    ]);
+    ArticleType::query()->delete();
 
     $this->artisan('minoru:make:article-type', ['name' => 'Journal'])->assertSuccessful();
     $this->artisan('minoru:make:article', ['name' => 'Opening note', '--type' => 'journal', '--theme' => true])->assertSuccessful();

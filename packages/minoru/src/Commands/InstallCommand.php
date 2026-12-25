@@ -4,7 +4,9 @@ namespace Minoru\Laravel\Commands;
 
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
+use Minoru\Laravel\Articles\ArticleTypeRegistry;
 use Minoru\Laravel\Forms\FormRegistry;
+use Minoru\Laravel\Settings\SettingRegistry;
 
 use function Laravel\Prompts\confirm;
 use function Laravel\Prompts\select;
@@ -16,7 +18,7 @@ class InstallCommand extends Command
 
     protected $description = 'Install Minoru and configure the Filament panel';
 
-    public function handle(FormRegistry $registry): int
+    public function handle(FormRegistry $registry, SettingRegistry $settings, ArticleTypeRegistry $types): int
     {
         $this->callSilent('vendor:publish', ['--tag' => 'minoru-config']);
         $this->callSilent('vendor:publish', ['--tag' => 'minoru-migrations']);
@@ -43,10 +45,14 @@ class InstallCommand extends Command
         $this->writeConfig($path, $auth, $guard, $loginUrl, $siteName);
 
         File::ensureDirectoryExists(app_path('Minoru/Forms'));
+        File::ensureDirectoryExists(app_path('Minoru/Settings'));
+        File::ensureDirectoryExists(app_path('Minoru/ArticleTypes'));
 
         $this->call('filament:assets');
         $this->call('migrate', ['--force' => true]);
         $registry->sync();
+        $settings->sync();
+        $types->sync();
         $this->call('minoru:generate');
 
         $this->info('Minoru is installed. Open /'.$path.' after creating a panel user.');

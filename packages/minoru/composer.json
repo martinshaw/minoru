@@ -41,7 +41,10 @@
             "providers": [
                 "Minoru\\Laravel\\MinoruServiceProvider",
                 "Minoru\\Laravel\\Filament\\MinoruPanelProvider"
-            ]
+            ],
+            "aliases": {
+                "MinoruSetting": "Minoru\\Laravel\\Facades\\MinoruSetting"
+            }
         }
     },
     "scripts": {

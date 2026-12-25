@@ -4,6 +4,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Livewire\Livewire;
+use Minoru\Laravel\Articles\ArticleTypeRegistry;
 use Minoru\Laravel\Filament\Resources\Articles\Pages\ListArticles;
 use Minoru\Laravel\Models\Article;
 use Minoru\Laravel\Models\ArticleTag;
@@ -23,10 +24,9 @@ function transferEditor(): User
 
 function transferArticle(array $overrides = []): Article
 {
-    $type = ArticleType::query()->first() ?? ArticleType::query()->create([
-        'name' => 'Journal',
-        'slug' => '',
-    ]);
+    app(ArticleTypeRegistry::class)->sync();
+
+    $type = ArticleType::query()->where('slug', 'journal')->firstOrFail();
 
     return Article::query()->create(array_merge([
         'article_type_id' => $type->id,
@@ -105,6 +105,16 @@ it('creates missing articles and skips existing uuids unless overwrite is enable
         ->and($article->fresh()->name)->toBe('Opening note')
         ->and($article->fresh()->content)->toBe('<p>Original copy.</p>')
         ->and(Article::query()->where('slug', 'imported-note')->value('content'))->toBe('<p>Imported copy.</p>');
+
+    $unknown = $incoming;
+    $unknown['articles'][1]['uuid'] = (string) Str::uuid();
+    $unknown['articles'][1]['slug'] = 'unknown-type-note';
+    $unknown['articles'][1]['type'] = ['name' => 'Missing', 'slug' => 'missing-type'];
+
+    expect($transfer->import(json_encode($unknown), false))->toMatchArray([
+        'created' => 0,
+        'failed' => 1,
+    ]);
 
     expect($transfer->import(json_encode($incoming), true))->toMatchArray([
         'created' => 0,

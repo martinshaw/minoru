@@ -1,6 +1,6 @@
 # Getting started
 
-Minoru adds a Filament panel, code-defined forms, and articles to a Laravel application.
+Minoru adds a Filament panel, code-defined forms, settings, and articles to a Laravel application.
 
 ## Requirements
 
@@ -33,6 +33,7 @@ To let panel users manage accounts, declare the panel with `MinoruPlugin::make()
 - [Install wizard](install.md)
 - [Panel and authentication](panel.md)
 - [Forms](forms.md)
+- [Settings](settings.md)
 - [Response lifecycle](lifecycle.md)
 - [Email forwarding](mail.md)
 - [File uploads](files.md)

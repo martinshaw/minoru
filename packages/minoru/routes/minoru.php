@@ -6,6 +6,7 @@ use Minoru\Laravel\Http\Controllers\ArticleController;
 use Minoru\Laravel\Http\Controllers\FormController;
 use Minoru\Laravel\Http\Controllers\FormFileController;
 use Minoru\Laravel\Http\Controllers\FormResponseController;
+use Minoru\Laravel\Http\Controllers\SettingController;
 
 Route::prefix(config('minoru.forms.route_prefix', 'minoru/forms'))
     ->middleware(['web'])
@@ -28,6 +29,13 @@ Route::prefix(config('minoru.forms.route_prefix', 'minoru/forms'))
 
         Route::get('/{form}/responses/{response}/files/{field}', [FormFileController::class, 'download'])
             ->name('minoru.forms.responses.files.download');
+    });
+
+Route::prefix(config('minoru.settings.route_prefix', 'minoru/settings'))
+    ->middleware(['web'])
+    ->group(function () {
+        Route::get('/', [SettingController::class, 'index'])->name('minoru.settings.index');
+        Route::get('/{slug}', [SettingController::class, 'show'])->name('minoru.settings.show');
     });
 
 Route::prefix(config('minoru.articles.route_prefix', 'minoru/articles'))
