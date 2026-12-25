@@ -27,6 +27,8 @@ The edit form actions include **Publish** or **Unpublish**, depending on the cur
 ],
 ```
 
+Each article has a UUID, assigned when it is created and left unchanged after that. The edit form shows the UUID in small text at the bottom.
+
 Each save stores a plain-text copy of the HTML for search and SEO. The panel does not show that text.
 
 ## Editor

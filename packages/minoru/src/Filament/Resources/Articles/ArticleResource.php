@@ -11,11 +11,13 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
+use Filament\Support\Enums\TextSize;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Enums\RecordActionsPosition;
@@ -146,6 +148,14 @@ class ArticleResource extends Resource
                 ->label('Scaffold an article theming file')
                 ->dehydrated(false)
                 ->visible(fn (?Article $record): bool => $record === null),
+            TextEntry::make('uuid')
+                ->hiddenLabel()
+                ->size(TextSize::ExtraSmall)
+                ->color('gray')
+                ->columnSpanFull()
+                ->dehydrated(false)
+                ->visible(fn (?Article $record): bool => filled($record?->uuid))
+                ->formatStateUsing(fn (?string $state): ?string => filled($state) ? 'UUID '.$state : null),
         ]);
     }
 

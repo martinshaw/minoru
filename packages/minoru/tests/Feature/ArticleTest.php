@@ -274,6 +274,27 @@ it('creates an article with a manual slug without asking for confirmation', func
     expect(Article::query()->where('slug', 'manual-slug')->exists())->toBeTrue();
 });
 
+it('shows the article UUID at the bottom of the edit form', function () {
+    $editor = User::query()->create([
+        'name' => 'Editor',
+        'email' => 'editor@example.test',
+        'password' => 'password',
+        'panel' => true,
+    ]);
+
+    $this->actingAs($editor);
+
+    $article = publishedArticle(articleType());
+
+    expect($article->uuid)->not->toBeEmpty();
+
+    Livewire::test(EditArticle::class, ['record' => $article->getRouteKey()])
+        ->assertSee('UUID '.$article->uuid);
+
+    Livewire::test(CreateArticle::class)
+        ->assertDontSee('UUID ');
+});
+
 it('clears published at from the article form', function () {
     $editor = User::query()->create([
         'name' => 'Editor',
