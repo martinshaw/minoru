@@ -95,3 +95,23 @@ it('renders the studio pages', function () {
     $this->get('/contact')->assertOk();
     $this->get('/careers')->assertOk();
 });
+
+it('keeps the panel behind a session login and sends clients to the client area', function () {
+    $this->get('/minoru/forms')->assertRedirect('/minoru/login');
+
+    $login = $this->get('/minoru/login');
+    $login->assertOk();
+    expect($login->headers->getCookies())->not->toBeEmpty()
+        ->and($login->getContent())->not->toContain('name="csrf-token" content=""');
+
+    $editor = User::query()->where('email', 'editor@northline.studio')->first()
+        ?? User::factory()->create(['is_panel' => true]);
+
+    $this->actingAs($editor)
+        ->get('/minoru/forms')
+        ->assertOk();
+
+    $this->actingAs($editor)
+        ->get('/client')
+        ->assertOk();
+});

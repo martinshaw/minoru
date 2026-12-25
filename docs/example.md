@@ -12,8 +12,8 @@ It includes five forms:
 
 Seeded users:
 
-- `editor@northline.studio` / `password` can open `/minoru`
-- `client@northline.studio` / `password` can open `/client`
+- `editor@northline.studio` / `password` can sign in at `/minoru/login` and open `/minoru`
+- `client@northline.studio` / `password` can use Client login and then open `/client`
 
 ## Upcoming
 
