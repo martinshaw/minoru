@@ -125,6 +125,11 @@ class ArticleResource extends Resource
                 ->visible(fn (?Article $record): bool => filled($record?->theming_file)),
             Section::make('SEO')
                 ->columnSpanFull()
+                ->collapsible()
+                ->collapsed(fn (?Article $record): bool => $record === null)
+                ->description(fn (?Article $record): ?string => $record === null
+                    ? 'SEO will be populated by AI when the article is saved.'
+                    : null)
                 ->schema([
                     TextInput::make('seo.title')->label('Title')->columnSpanFull(),
                     Textarea::make('seo.description')->label('Description')->rows(3)->columnSpanFull(),
