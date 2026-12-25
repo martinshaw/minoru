@@ -86,6 +86,12 @@ abstract class TestCase extends Orchestra
             $table->boolean('panel')->default(false);
             $table->timestamps();
         });
+
+        Schema::create('password_reset_tokens', function (Blueprint $table) {
+            $table->string('email')->primary();
+            $table->string('token');
+            $table->timestamp('created_at')->nullable();
+        });
     }
 
     protected function setUp(): void

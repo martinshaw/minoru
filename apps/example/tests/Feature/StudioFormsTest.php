@@ -99,6 +99,7 @@ it('renders the studio pages', function () {
 
 it('keeps the panel behind a session login and sends clients to the feedback page', function () {
     $this->get('/client/forms')->assertRedirect('/client/login');
+    $this->get('/client/password-reset/request')->assertOk();
 
     $login = $this->get('/client/login');
     $login->assertOk();
@@ -108,6 +109,11 @@ it('keeps the panel behind a session login and sends clients to the feedback pag
     $editor = User::query()->where('email', 'editor@northline.studio')->first()
         ?? User::factory()->create(['is_panel' => true]);
 
+    User::factory()->create([
+        'email' => 'client@northline.studio',
+        'is_panel' => false,
+    ]);
+
     $this->actingAs($editor)
         ->get('/client/forms')
         ->assertOk();
@@ -115,6 +121,12 @@ it('keeps the panel behind a session login and sends clients to the feedback pag
     $this->actingAs($editor)
         ->get('/feedback')
         ->assertOk();
+
+    $this->actingAs($editor)
+        ->get('/client/users')
+        ->assertOk()
+        ->assertSee('Users')
+        ->assertSee('client@northline.studio');
 
     $this->postJson('/minoru/forms/studio-contact/responses', [
         'name' => 'Ada',

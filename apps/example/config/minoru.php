@@ -14,7 +14,7 @@ return [
         'auth' => env('MINORU_PANEL_AUTH', 'filament'),
         'auth_guard' => 'web',
         'login_url' => '/login',
-        'enabled' => true,
+        'enabled' => false,
     ],
 
     'forms' => [

@@ -1,5 +1,6 @@
 <?php
 
+use Minoru\Laravel\Filament\MinoruPanelProvider;
 use Minoru\Laravel\Tests\Fixtures\User;
 
 it('defaults the panel to filament authentication', function () {
@@ -38,4 +39,11 @@ it('redirects guests to the filament login and shows forms to panel users', func
         ->get('/client/forms')
         ->assertOk()
         ->assertSee('Forms');
+});
+
+it('leaves user management off on the default panel declaration', function () {
+    $plugin = (new MinoruPanelProvider(app()))->plugin();
+
+    expect($plugin->managesUsers())->toBeFalse()
+        ->and($plugin->hasPasswordReset())->toBeFalse();
 });
