@@ -1,0 +1,32 @@
+# Getting started
+
+Minoru adds a Filament panel and code-defined forms to a Laravel application.
+
+## Requirements
+
+- PHP 8.3 or newer
+- Laravel 13
+- Filament 5
+
+## Install
+
+```bash
+composer require martinshaw/minoru
+php artisan minoru:install
+```
+
+The install command publishes configuration and migrations, asks for the panel path and authentication mode, runs migrations, and generates frontend types when form classes already exist.
+
+Create a panel user:
+
+```bash
+php artisan make:filament-user
+```
+
+Then open `/minoru`.
+
+## Next steps
+
+- [Install wizard](install.md)
+- [Panel and authentication](panel.md)
+- [Forms](forms.md)

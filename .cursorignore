@@ -1,0 +1,17 @@
+# Keep agent file reads focused on source. Generated and dependency trees stay out.
+**/vendor/
+**/node_modules/
+**/dist/
+**/.astro/
+**/storage/framework/
+**/storage/logs/
+**/storage/app/private/
+**/bootstrap/cache/*.php
+**/*.sqlite
+**/*.sqlite-*
+**/package-lock.json
+**/composer.lock
+**/public/build/
+**/public/hot
+apps/example/resources/js/minoru/
+pages/src/doc-source/

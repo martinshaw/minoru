@@ -1,0 +1,64 @@
+{
+    "name": "martinshaw/minoru",
+    "description": "Generate simple, fast and powerful CMS functionality for your Laravel application. Forms, Filament panel, and typed frontend hooks.",
+    "type": "library",
+    "license": "proprietary",
+    "keywords": ["laravel", "cms", "filament", "forms", "minoru", "inertia"],
+    "authors": [
+        {
+            "name": "Martin Shaw",
+            "email": "hello@martinshaw.co"
+        }
+    ],
+    "require": {
+        "php": "^8.3",
+        "filament/filament": "^5.0",
+        "illuminate/contracts": "^13.0",
+        "illuminate/support": "^13.0",
+        "inertiajs/inertia-laravel": "^3.0"
+    },
+    "require-dev": {
+        "laravel/framework": "^13.0",
+        "orchestra/testbench": "^11.0",
+        "pestphp/pest": "^4.0",
+        "pestphp/pest-plugin-laravel": "^4.0",
+        "laravel/pint": "^1.25"
+    },
+    "autoload": {
+        "psr-4": {
+            "Minoru\\Laravel\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Minoru\\Laravel\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Minoru\\Laravel\\MinoruServiceProvider",
+                "Minoru\\Laravel\\Filament\\MinoruPanelProvider"
+            ]
+        }
+    },
+    "scripts": {
+        "test": "pest",
+        "lint": "pint --test"
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        },
+        "policy": {
+            "advisories": {
+                "ignore-id": {
+                    "PKSA-fzw3-cjhk-3239": "Filament 5 currently requires OpenSpout 4.x, which has no patched release. Minoru form uploads do not read spreadsheets."
+                }
+            }
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}

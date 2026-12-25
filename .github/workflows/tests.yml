@@ -1,0 +1,37 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+      - run: composer install --no-interaction --prefer-dist
+        working-directory: packages/minoru
+      - run: vendor/bin/pest
+        working-directory: packages/minoru
+
+  example:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: composer install --no-interaction --prefer-dist
+        working-directory: apps/example
+      - run: cp .env.example .env && php artisan key:generate
+        working-directory: apps/example
+      - run: npm ci && npm run build
+        working-directory: apps/example
+      - run: php artisan test
+        working-directory: apps/example

@@ -1,0 +1,90 @@
+---
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import Docs from '../../layouts/Docs.astro';
+
+export function getStaticPaths() {
+    const directory = join(process.cwd(), 'src/doc-source');
+    return readdirSync(directory)
+        .filter((file) => file.endsWith('.md'))
+        .map((file) => ({ params: { slug: file.replace(/\.md$/, '') } }));
+}
+
+const { slug } = Astro.params;
+const markdown = readFileSync(join(process.cwd(), 'src/doc-source', `${slug}.md`), 'utf8');
+const title = markdown.split('\n')[0].replace(/^#\s*/, '');
+
+function escapeHtml(value: string) {
+    return value
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;');
+}
+
+function inline(value: string) {
+    return escapeHtml(value)
+        .replace(/`([^`]+)`/g, '<code>$1</code>')
+        .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+}
+
+function render(source: string) {
+    const parts = source.split(/```[\w]*\n/);
+    let html = '';
+
+    parts.forEach((part, index) => {
+        if (index % 2 === 1) {
+            const [code, ...rest] = part.split('```');
+            html += `<pre><code>${escapeHtml(code.trimEnd())}</code></pre>`;
+            html += renderBlocks(rest.join('```'));
+            return;
+        }
+
+        html += renderBlocks(part);
+    });
+
+    return html;
+}
+
+function renderBlocks(source: string) {
+    const lines = source.split('\n');
+    let html = '';
+    let list: string[] = [];
+
+    const flushList = () => {
+        if (list.length === 0) {
+            return;
+        }
+
+        html += `<ul>${list.map((item) => `<li>${inline(item)}</li>`).join('')}</ul>`;
+        list = [];
+    };
+
+    for (const line of lines) {
+        if (line.startsWith('- ')) {
+            list.push(line.slice(2));
+            continue;
+        }
+
+        flushList();
+
+        if (line.startsWith('### ')) {
+            html += `<h3>${inline(line.slice(4))}</h3>`;
+        } else if (line.startsWith('## ')) {
+            html += `<h2>${inline(line.slice(3))}</h2>`;
+        } else if (line.startsWith('# ')) {
+            html += `<h1>${inline(line.slice(2))}</h1>`;
+        } else if (line.startsWith('| ')) {
+            html += `<p>${inline(line)}</p>`;
+        } else if (line.trim() !== '') {
+            html += `<p>${inline(line)}</p>`;
+        }
+    }
+
+    flushList();
+
+    return html;
+}
+---
+<Docs title={title}>
+    <Fragment set:html={render(markdown)} />
+</Docs>
