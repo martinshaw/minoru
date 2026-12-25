@@ -2,13 +2,16 @@
 
 namespace Minoru\Laravel\Filament\Resources\Forms\RelationManagers;
 
+use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\ViewAction;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Table;
@@ -17,6 +20,7 @@ use Illuminate\Support\Carbon;
 use Minoru\Laravel\Forms\SchemaField;
 use Minoru\Laravel\Models\Form;
 use Minoru\Laravel\Models\FormResponse;
+use Minoru\Laravel\Support\ResponseExporter;
 use Minoru\Laravel\Support\ResponseWriter;
 
 class ResponsesRelationManager extends RelationManager
@@ -58,6 +62,31 @@ class ResponsesRelationManager extends RelationManager
             ->filters([
                 Filter::make('created_today')
                     ->query(fn (Builder $query): Builder => $query->whereDate('created_at', today())),
+            ])
+            ->headerActions([
+                Action::make('export')
+                    ->label('Export')
+                    ->icon(Heroicon::OutlinedArrowDownTray)
+                    ->schema([
+                        Select::make('format')
+                            ->label('Format')
+                            ->options([
+                                'csv' => 'CSV',
+                                'xlsx' => 'Excel',
+                            ])
+                            ->default('csv')
+                            ->required(),
+                    ])
+                    ->action(function (array $data) use ($definition) {
+                        $query = $this->getFilteredSortedTableQuery()
+                            ?? $this->getOwnerRecord()->responses()->getQuery();
+
+                        return app(ResponseExporter::class)->download(
+                            $definition,
+                            $query,
+                            (string) ($data['format'] ?? 'csv'),
+                        );
+                    }),
             ])
             ->recordActions([
                 ViewAction::make(),

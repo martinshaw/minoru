@@ -11,7 +11,7 @@ const links = [
 ];
 
 export default function StudioLayout({ children }: { children: ReactNode }) {
-    const { auth } = usePage<{ auth: { user: { name: string } | null } }>().props;
+    const { auth } = usePage<{ auth: { user: { name: string; is_panel?: boolean } | null } }>().props;
     const newsletter = useNewsletterSignupForm();
     const [joined, setJoined] = useState(false);
 
@@ -37,9 +37,20 @@ export default function StudioLayout({ children }: { children: ReactNode }) {
                                 {link.label}
                             </Link>
                         ))}
-                        <Link href={auth.user ? '/feedback' : '/login'} className="rounded-full bg-[#1c1915] px-4 py-2 text-[#f4efe6]">
-                            {auth.user ? 'Client area' : 'Client login'}
-                        </Link>
+                        {auth.user?.is_panel ? (
+                            <a href="/client" className="hover:underline">
+                                Panel
+                            </a>
+                        ) : null}
+                        {auth.user ? (
+                            <a href="/feedback" className="rounded-full bg-[#1c1915] px-4 py-2 text-[#f4efe6]">
+                                Client area
+                            </a>
+                        ) : (
+                            <Link href="/login" className="rounded-full bg-[#1c1915] px-4 py-2 text-[#f4efe6]">
+                                Client login
+                            </Link>
+                        )}
                     </nav>
                 </div>
             </header>

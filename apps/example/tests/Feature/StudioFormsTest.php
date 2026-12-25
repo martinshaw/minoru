@@ -146,8 +146,16 @@ it('keeps the panel behind a session login and sends clients to the feedback pag
     ]);
 
     $this->actingAs($editor)
+        ->get('/')
+        ->assertInertia(fn ($page) => $page->where('auth.user.is_panel', true));
+
+    $this->actingAs($editor)
         ->get('/client/forms')
         ->assertOk();
+
+    $this->actingAs(User::query()->where('email', 'client@northline.studio')->first())
+        ->get('/')
+        ->assertInertia(fn ($page) => $page->where('auth.user.is_panel', false));
 
     $this->actingAs($editor)
         ->get('/feedback')
