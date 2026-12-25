@@ -1,6 +1,6 @@
 # Articles
 
-Articles are database records managed in the Filament panel. Article types, articles, and tags are created with scaffold commands or in the panel.
+Articles and tags are database records managed in the Filament panel. Article types are PHP classes. Minoru discovers them and syncs each class into the article type table so articles keep their type id.
 
 ## Scaffold
 
@@ -11,21 +11,80 @@ php artisan minoru:make:article "Themed note" --type=journal --theme
 php artisan minoru:make:article-tag Process
 ```
 
+```php
+use Minoru\Laravel\Articles\ArticleType;
+
+class Journal extends ArticleType
+{
+    public static function name(): string
+    {
+        return 'Journal';
+    }
+
+    public static function slug(): string
+    {
+        return 'journal';
+    }
+
+    public static function themingFile(): string
+    {
+        return 'themes/journal.css';
+    }
+}
+```
+
+Discovery paths live in `config/minoru.php`:
+
+```php
+'articles' => [
+    'types' => [
+        'discover_in' => app_path('Minoru/ArticleTypes'),
+        'discover_namespace' => 'App\\Minoru\\ArticleTypes',
+    ],
+],
+```
+
+`minoru:make:article-type` writes the class and scaffolds `resources/js/minoru/themes/{slug}.css`. The panel lists article types and opens a read-only view. Name, slug, and theming path come from the class.
+
+On an existing install, sync matches current type rows to classes by slug and updates the name and theming path from the class. A database type that still has articles and no class stays linked, and it cannot be chosen for new articles. Import fails a row whose type slug is unknown or not discovered.
+
 The first article type or article scaffolds the React article components, hooks, and the app theming file into `resources/js/minoru`. A type always gets a theming file under its slug. An article gets a theming file only when `--theme` is set. `minoru:generate` refreshes the generated components and hooks and leaves hand-edited theming files alone.
 
 ## Slugs and drafts
 
-On the first save, an empty slug is generated from the name. Later name changes leave the slug alone. Editing the slug field updates it.
+On the first save, an empty slug is generated from the name. Later name changes leave the slug alone. Editing the slug field updates it. After the article exists, changing the slug shows a warning, and saving asks for confirmation because the public article address changes.
 
-`published_at` defaults to null. A null value is a draft. Public lists and search omit drafts, and a public show request returns 404. Any set datetime publishes the article.
+`published_at` defaults to null. A null value is a draft. Public lists and search omit drafts, and a public show request returns 404. Any set datetime publishes the article. The form shows a clear button on **Published at** so the article can be returned to draft.
+
+The edit form actions include **Publish** or **Unpublish**, depending on the current state. The articles table has the same control in a dropdown before the row. **Open article** appears in both places when the article is published. Set the public path in `config/minoru.php`:
+
+```php
+'articles' => [
+    'public_path' => '/blog/{slug}',
+],
+```
+
+Each article has a UUID, assigned when it is created and left unchanged after that. The edit form shows the UUID in small text at the bottom.
 
 The panel article list is ordered by `created_at`, newest first.
 
 Each save stores a plain-text copy of the HTML for search and SEO. The panel does not show that text.
 
+## Import and export
+
+Each article has a UUID that stays the same after later edits. The articles list can export every article as JSON, including that UUID, type, tags, author email, SEO, and HTML.
+
+Import reads the same file. A UUID that is not already stored creates an article. A UUID that already exists is left unchanged unless **Overwrite existing articles** is ticked. That checkbox starts unticked. A slug that belongs to a different UUID is rejected for that row. Theme CSS files are not included in the export.
+
+Existing installs need the article UUID migration:
+
+```bash
+php artisan migrate
+```
+
 ## Editor
 
-The article form uses a large rich editor. **Edit HTML source** swaps the editor for the HTML. SEO fields are editable. **Generate SEO** asks Laravel AI for a title, description, and keywords from the article name and stored text.
+The article form uses a large rich editor. **Edit HTML source** sits below the editor and swaps it for the HTML. The SEO section is full width. On a new article the section starts collapsed and notes that SEO will be populated by AI when the article is saved. SEO fields stay editable. Saving a new article fills empty SEO fields when generation is enabled. **Generate SEO** on the edit form asks Laravel AI for a title, description, and keywords from the article name and stored text.
 
 Configure generation in `config/minoru.php`:
 

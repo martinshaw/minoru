@@ -3,6 +3,7 @@
 namespace Minoru\Laravel\Commands;
 
 use Illuminate\Console\Command;
+use Minoru\Laravel\Articles\ArticleTypeRegistry;
 use Minoru\Laravel\Models\Article;
 use Minoru\Laravel\Models\ArticleType;
 use Minoru\Laravel\Support\ArticleScaffolder;
@@ -18,8 +19,8 @@ class MakeArticleCommand extends Command
         $typeSlug = (string) $this->option('type');
         $type = ArticleType::query()->where('slug', $typeSlug)->first();
 
-        if (! $type) {
-            $this->error('Pass an existing article type slug with --type.');
+        if (! $type || ! app(ArticleTypeRegistry::class)->isDiscovered($typeSlug)) {
+            $this->error('Pass a discovered article type slug with --type.');
 
             return self::FAILURE;
         }

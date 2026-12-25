@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Support\Str;
 use Minoru\Laravel\Models\Concerns\GeneratesSlug;
 use Minoru\Laravel\Support\ArticleText;
 
@@ -39,6 +40,18 @@ class Article extends Model
 
     protected static function booted(): void
     {
+        static::creating(function (Article $article): void {
+            if (blank($article->uuid)) {
+                $article->uuid = (string) Str::uuid();
+            }
+        });
+
+        static::updating(function (Article $article): void {
+            if ($article->isDirty('uuid') && filled($article->getOriginal('uuid'))) {
+                $article->uuid = $article->getOriginal('uuid');
+            }
+        });
+
         static::saving(function (Article $article): void {
             $article->content_text = ArticleText::fromHtml($article->content);
         });

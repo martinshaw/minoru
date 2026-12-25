@@ -4,15 +4,15 @@ namespace Minoru\Laravel\Filament\Resources\ArticleTypes;
 
 use BackedEnum;
 use Filament\Forms\Components\TextInput;
+use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Minoru\Laravel\Filament\Resources\Articles\ArticleResource;
-use Minoru\Laravel\Filament\Resources\ArticleTypes\Pages\CreateArticleType;
-use Minoru\Laravel\Filament\Resources\ArticleTypes\Pages\EditArticleType;
 use Minoru\Laravel\Filament\Resources\ArticleTypes\Pages\ListArticleTypes;
+use Minoru\Laravel\Filament\Resources\ArticleTypes\Pages\ViewArticleType;
 use Minoru\Laravel\Models\ArticleType;
 
 class ArticleTypeResource extends Resource
@@ -37,16 +37,39 @@ class ArticleTypeResource extends Resource
         return ArticleResource::articlesReady();
     }
 
+    public static function canCreate(): bool
+    {
+        return false;
+    }
+
+    public static function canEdit($record): bool
+    {
+        return false;
+    }
+
+    public static function canDelete($record): bool
+    {
+        return false;
+    }
+
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            TextInput::make('name')->required()->maxLength(255),
-            TextInput::make('slug')->maxLength(255)->unique(ignoreRecord: true),
+            TextInput::make('name')->disabled()->dehydrated(false),
+            TextInput::make('slug')->disabled()->dehydrated(false),
             TextInput::make('theming_file')
                 ->label('Theming file')
                 ->disabled()
-                ->dehydrated()
-                ->visible(fn (?ArticleType $record): bool => filled($record?->theming_file)),
+                ->dehydrated(false),
+        ]);
+    }
+
+    public static function infolist(Schema $schema): Schema
+    {
+        return $schema->components([
+            TextEntry::make('name'),
+            TextEntry::make('slug'),
+            TextEntry::make('theming_file')->label('Theming file'),
         ]);
     }
 
@@ -55,16 +78,17 @@ class ArticleTypeResource extends Resource
         return $table->columns([
             TextColumn::make('name')->searchable()->sortable(),
             TextColumn::make('slug')->searchable(),
+            TextColumn::make('theming_file')->label('Theming file'),
             TextColumn::make('articles_count')->counts('articles')->label('Articles'),
-        ]);
+        ])
+            ->recordUrl(fn (ArticleType $record): string => static::getUrl('view', ['record' => $record]));
     }
 
     public static function getPages(): array
     {
         return [
             'index' => ListArticleTypes::route('/'),
-            'create' => CreateArticleType::route('/create'),
-            'edit' => EditArticleType::route('/{record}/edit'),
+            'view' => ViewArticleType::route('/{record}'),
         ];
     }
 }

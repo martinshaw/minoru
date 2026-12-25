@@ -1,6 +1,8 @@
 export * from './runtime'
 export { useMinoruForm } from './hooks/useMinoruForm'
+export { useMinoruSetting } from './hooks/useMinoruSetting'
 export type { MinoruFormData, MinoruFormErrors, MinoruFormName } from './hooks/useMinoruForm'
+export type { MinoruSetting } from './hooks/useMinoruSetting'
 export * from './forms/career-application'
 export * from './forms/client-feedback'
 export * from './forms/newsletter-signup'
