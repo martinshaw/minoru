@@ -37,5 +37,6 @@ To let panel users manage accounts, declare the panel with `MinoruPlugin::make()
 - [Email forwarding](mail.md)
 - [File uploads](files.md)
 - [Articles](articles.md)
-- [Frontend hooks](frontend.md), including the `MinoruArticle` and `MinoruForm` facades
+- [Frontend hooks](frontend.md)
+- [PHP models, support classes, and facades](php.md)
 - [Example application](example.md)

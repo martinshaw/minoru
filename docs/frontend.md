@@ -31,6 +31,6 @@ $article = MinoruArticle::findOrFail('opening-note');
 $form = MinoruForm::findOrFail('studio-contact');
 ```
 
-`MinoruArticle::search()` accepts the same filters as the public article API. `find()`, `meta()`, and `content()` return null for a missing article or a draft. `related()` and `sameTags()` return metadata for the other published articles. `MinoruForm::find()` returns the definition used by `GET /minoru/forms/{form}`. `MinoruForm::search()` matches a form name or title.
+`MinoruArticle::search()` accepts the same filters as the public article API. `find()`, `meta()`, and `content()` return null for a missing article or a draft. `related()` and `sameTags()` return metadata for the other published articles. `MinoruForm::find()` returns the definition used by `GET /minoru/forms/{form}`. `MinoruForm::search()` matches a form name or title. The models, controller support classes, and every facade method are listed in [PHP models, support classes, and facades](php.md).
 
 Re-run generation after changing a form class.
