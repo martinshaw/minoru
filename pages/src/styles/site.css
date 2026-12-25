@@ -104,13 +104,49 @@ code {
     font-size: 0.9em;
 }
 
-pre {
-    overflow: auto;
-    margin: 18px 0;
-    padding: 16px 18px;
+.code-block {
+    margin: 20px 0;
     background: #101010;
     border-left: 2px solid var(--accent);
+}
+
+.code-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 14px 0;
+    color: var(--muted);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.code-toolbar button {
+    border: 1px solid var(--line);
+    background: transparent;
     color: var(--fg);
+    padding: 6px 10px;
+    font: inherit;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+
+.code-toolbar button:hover { color: var(--accent); border-color: var(--accent); }
+
+pre {
+    overflow: auto;
+    margin: 0;
+    padding: 14px 20px 20px;
+    background: transparent !important;
+    color: var(--fg);
+    line-height: 1.55;
+}
+
+.code-block .shiki {
+    background: transparent !important;
 }
 
 table {
