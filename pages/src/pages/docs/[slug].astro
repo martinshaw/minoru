@@ -124,6 +124,6 @@ function renderBlocks(source: string) {
     return html;
 }
 ---
-<Docs title={title}>
+<Docs title={title} current={slug}>
     <Fragment set:html={render(markdown)} />
 </Docs>

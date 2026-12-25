@@ -1,4 +1,6 @@
 ---
+import '../styles/site.css';
+
 const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
 ---
 <html lang="en">
@@ -6,24 +8,19 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width" />
         <title>Minoru</title>
-        <style>
-            body { margin: 0; font-family: Georgia, serif; background: #f4efe6; color: #1c1915; }
-            main { max-width: 880px; margin: 0 auto; padding: 72px 24px; }
-            a { color: inherit; }
-            .actions { display: flex; gap: 16px; margin-top: 28px; font-family: sans-serif; }
-        </style>
     </head>
     <body>
-        <main>
-            <p>Laravel CMS package</p>
-            <h1>Forms, articles, a Filament panel, and typed frontend hooks.</h1>
-            <p>Minoru lets a Laravel application define forms in code, publish articles from Filament, and render them from Inertia with generated TypeScript.</p>
-            <div class="actions">
-                <a href={`${base}docs/getting-started/`}>Read the docs</a>
-                <a href={`${base}docs/php/`}>PHP API</a>
-                <a href={`${base}docs/example/`}>See the example</a>
-            </div>
-            <p>Pages are upcoming.</p>
+        <main class="home">
+            <p class="kicker">Laravel CMS</p>
+            <h1>Minoru</h1>
+            <p class="lede">Forms, articles, a Filament panel, and typed frontend hooks.</p>
+            <p class="copy">Minoru lets a Laravel application define forms in code, publish articles from Filament, and render them from Inertia with generated TypeScript.</p>
+            <nav class="home-links">
+                <a href={`${base}docs/getting-started/`}>Read the docs <span>→</span></a>
+                <a href={`${base}docs/php/`}>PHP API <span>→</span></a>
+                <a href={`${base}docs/example/`}>See the example <span>→</span></a>
+            </nav>
+            <p class="note">Pages are upcoming.</p>
         </main>
     </body>
 </html>
