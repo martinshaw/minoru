@@ -21,19 +21,25 @@ export function useStudioContactForm(initial: Partial<StudioContactData> = {}) {
         hasFiles: false,
         idempotencyKey,
         setError: form.setError,
+        clearErrors: form.clearErrors,
       }),
     update: (id: number) =>
       minoruRequest('patch', `/minoru/forms/studio-contact/responses/${id}`, form.data, {
         hasFiles: false,
         setError: form.setError,
+        clearErrors: form.clearErrors,
       }),
     destroy: (id: number) =>
-      minoruRequest('delete', `/minoru/forms/studio-contact/responses/${id}`, {}, { hasFiles: false }),
+      minoruRequest('delete', `/minoru/forms/studio-contact/responses/${id}`, {}, {
+        hasFiles: false,
+        clearErrors: form.clearErrors,
+      }),
     validate: () =>
       minoruRequest('post', '/minoru/forms/studio-contact/responses', form.data, {
         hasFiles: false,
         precognitive: true,
         setError: form.setError,
+        clearErrors: form.clearErrors,
       }),
   }
 }
