@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 use Minoru\Laravel\Models\Article;
+use Minoru\Laravel\Models\ArticleTag;
 use Minoru\Laravel\Support\ArticlePresenter;
 use Minoru\Laravel\Support\ArticleQuery;
 
@@ -26,10 +27,22 @@ class JournalController extends Controller
     public function search(Request $request): Response
     {
         $search = trim((string) $request->query('q', ''));
+        $tag = trim((string) $request->query('tag', ''));
+        $filters = ['limit' => 20];
+
+        if ($search !== '') {
+            $filters['search'] = $search;
+        }
+
+        if ($tag !== '') {
+            $filters['tag'] = $tag;
+        }
 
         return Inertia::render('studio/blog-search', [
             'search' => $search,
-            'articles' => $search === '' ? [] : $this->set(['search' => $search, 'limit' => 20]),
+            'tag' => $tag,
+            'tags' => ArticleTag::query()->orderBy('name')->get(['name', 'slug']),
+            'articles' => $search === '' && $tag === '' ? [] : $this->set($filters),
         ]);
     }
 

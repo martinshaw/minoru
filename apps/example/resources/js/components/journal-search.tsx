@@ -1,12 +1,12 @@
 import { FormEvent, useState } from 'react';
 import { router } from '@inertiajs/react';
 
-export default function JournalSearch({ initial = '' }: { initial?: string }) {
+export default function JournalSearch({ initial = '', tag = '' }: { initial?: string; tag?: string }) {
     const [query, setQuery] = useState(initial);
 
     function submit(event: FormEvent) {
         event.preventDefault();
-        router.get('/blog/search', { q: query });
+        router.get('/blog/search', tag === '' ? { q: query } : { q: query, tag });
     }
 
     return (

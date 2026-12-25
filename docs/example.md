@@ -10,7 +10,7 @@ It includes five forms:
 - `CareerApplication` with its own from address
 - `ClientFeedback` for signed-in clients
 
-The journal lives at `/blog`. The homepage shows a short article set. An article page shows the article, related articles, and articles that share tags. Search is at `/blog/search`. Seeded articles include one draft, which returns 404 on the public site.
+The journal lives at `/blog`. The homepage shows a short article set. An article page shows the article, related articles, and articles that share tags. Clicking a tag opens `/blog/search` with that tag selected. Search is at `/blog/search` and can filter by phrase, tag, or both. Seeded articles include one draft, which returns 404 on the public site.
 
 Article types are `Journal` and `StudioNotes` under `app/Minoru/ArticleTypes`. The example setting `SiteTagline` lives under `app/Minoru/Settings` and stays private until the panel turns **Is private** off.
 
