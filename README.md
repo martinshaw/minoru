@@ -111,7 +111,10 @@ await form.create();
 ```
 
 ```tsx
-<MinoruArticleSet type="journal" limit={6} initial={articles} />
+<MinoruArticleSet type="journal" limit={6} initial={articles} hrefFor={(article) => `/blog/${article.slug}`} />
+<MinoruArticleSet initial={articles}>
+  {(article) => <a href={`/blog/${article.slug}`}>{article.name}</a>}
+</MinoruArticleSet>
 <MinoruArticle slug="opening-note" initial={article} />
 ```
 
