@@ -20,4 +20,17 @@ The slug selects the typed `data` and `errors` for that form. The hook exposes p
 
 Article components and hooks are scaffolded when the first article type or article is created. See [Articles](articles.md).
 
+Load the same payloads on the server with the facades, then pass them as `initial` data:
+
+```php
+use Minoru\Laravel\Facades\MinoruArticle;
+use Minoru\Laravel\Facades\MinoruForm;
+
+$articles = MinoruArticle::search(['type' => 'journal', 'limit' => 6]);
+$article = MinoruArticle::findOrFail('opening-note');
+$form = MinoruForm::findOrFail('studio-contact');
+```
+
+`MinoruArticle::search()` accepts the same filters as the public article API. `find()`, `meta()`, and `content()` return null for a missing article or a draft. `related()` and `sameTags()` return metadata for the other published articles. `MinoruForm::find()` returns the definition used by `GET /minoru/forms/{form}`. `MinoruForm::search()` matches a form name or title.
+
 Re-run generation after changing a form class.

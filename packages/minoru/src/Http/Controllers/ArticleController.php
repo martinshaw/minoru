@@ -5,46 +5,38 @@ namespace Minoru\Laravel\Http\Controllers;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
-use Minoru\Laravel\Models\Article;
-use Minoru\Laravel\Support\ArticlePresenter;
+use Minoru\Laravel\Facades\MinoruArticle;
 use Minoru\Laravel\Support\ArticleQuery;
 
 class ArticleController extends Controller
 {
-    public function __construct(
-        protected ArticleQuery $articles,
-        protected ArticlePresenter $presenter,
-    ) {}
-
-    public function index(Request $request): JsonResponse
+    public function index(Request $request, ArticleQuery $articles): JsonResponse
     {
-        $records = $this->articles->published($this->articles->filtersFrom($request))->get();
-
         return response()->json([
-            'data' => $records->map(fn (Article $article) => $this->presenter->meta($article))->values(),
+            'data' => MinoruArticle::search($articles->filtersFrom($request)),
         ]);
     }
 
     public function show(string $slug): JsonResponse
     {
-        return response()->json($this->presenter->full($this->published($slug)));
+        return response()->json(MinoruArticle::findOrFail($slug));
     }
 
     public function meta(string $slug): JsonResponse
     {
-        return response()->json($this->presenter->meta($this->published($slug)));
+        $meta = MinoruArticle::meta($slug);
+
+        abort_if($meta === null, 404);
+
+        return response()->json($meta);
     }
 
     public function content(string $slug): JsonResponse
     {
-        return response()->json($this->presenter->content($this->published($slug)));
-    }
+        $content = MinoruArticle::content($slug);
 
-    protected function published(string $slug): Article
-    {
-        return Article::query()
-            ->published()
-            ->where('slug', $slug)
-            ->firstOrFail();
+        abort_if($content === null, 404);
+
+        return response()->json($content);
     }
 }

@@ -4094,11 +4094,11 @@
         },
         {
             "name": "martinshaw/minoru",
-            "version": "0.2.0",
+            "version": "0.2.2",
             "dist": {
                 "type": "path",
                 "url": "../../packages/minoru",
-                "reference": "2c83822ff0d55b0a2234701108d045e5a241abd6"
+                "reference": "c21534a2392ea3f29970b7da034d2f0935dd94e0"
             },
             "require": {
                 "filament/filament": "^5.0",
@@ -4121,7 +4121,11 @@
                     "providers": [
                         "Minoru\\Laravel\\MinoruServiceProvider",
                         "Minoru\\Laravel\\Filament\\MinoruPanelProvider"
-                    ]
+                    ],
+                    "aliases": {
+                        "MinoruArticle": "Minoru\\Laravel\\Facades\\MinoruArticle",
+                        "MinoruForm": "Minoru\\Laravel\\Facades\\MinoruForm"
+                    }
                 }
             },
             "autoload": {

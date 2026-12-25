@@ -101,7 +101,7 @@ await form.create();
 <MinoruArticle slug="opening-note" initial={article} />
 ```
 
-Pass server-loaded JSON as initial data so the first render, including SSR, does not need `window`. Hooks fetch only when that initial data is absent. Details: [Frontend hooks](docs/frontend.md).
+Pass server-loaded JSON as initial data so the first render, including SSR, does not need `window`. Hooks fetch only when that initial data is absent. Load those payloads with `MinoruArticle::search()` and `MinoruArticle::findOrFail()`, and load a form definition with `MinoruForm::findOrFail()`. Details: [Frontend hooks](docs/frontend.md).
 
 ## Documentation
 
