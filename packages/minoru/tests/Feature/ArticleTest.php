@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\File;
 use Livewire\Livewire;
 use Minoru\Laravel\Ai\ArticleSeoAgent;
 use Minoru\Laravel\Filament\Resources\Articles\Pages\EditArticle;
+use Minoru\Laravel\Filament\Resources\Articles\Pages\ListArticles;
 use Minoru\Laravel\Models\Article;
 use Minoru\Laravel\Models\ArticleTag;
 use Minoru\Laravel\Models\ArticleType;
@@ -158,6 +159,33 @@ it('renders a rich editor document as HTML', function () {
             ['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'Hello']]],
         ],
     ]))->toBe('<p>Hello</p>');
+});
+
+it('lists panel articles from newest created_at to oldest', function () {
+    $editor = User::query()->create([
+        'name' => 'Editor',
+        'email' => 'editor@example.test',
+        'password' => 'password',
+        'panel' => true,
+    ]);
+
+    $this->actingAs($editor);
+
+    $type = articleType();
+    $older = publishedArticle($type, [
+        'name' => 'Older article',
+        'published_at' => now(),
+    ]);
+    $newer = publishedArticle($type, [
+        'name' => 'Newer article',
+        'published_at' => now()->subDays(10),
+    ]);
+
+    $older->forceFill(['created_at' => now()->subDay()])->save();
+    $newer->forceFill(['created_at' => now()])->save();
+
+    Livewire::test(ListArticles::class)
+        ->assertCanSeeTableRecords([$newer->fresh(), $older->fresh()], inOrder: true);
 });
 
 it('saves article HTML source from the panel editor', function () {

@@ -19,6 +19,8 @@ On the first save, an empty slug is generated from the name. Later name changes 
 
 `published_at` defaults to null. A null value is a draft. Public lists and search omit drafts, and a public show request returns 404. Any set datetime publishes the article.
 
+The panel article list is ordered by `created_at`, newest first.
+
 Each save stores a plain-text copy of the HTML for search and SEO. The panel does not show that text.
 
 ## Editor
