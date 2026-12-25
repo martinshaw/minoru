@@ -25,6 +25,8 @@ class FormResource extends Resource
 
     protected static ?string $navigationLabel = 'Forms';
 
+    protected static string|\UnitEnum|null $navigationGroup = 'Forms';
+
     protected static ?string $modelLabel = 'Form';
 
     protected static ?string $recordTitleAttribute = 'name';

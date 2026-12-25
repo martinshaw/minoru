@@ -1,6 +1,6 @@
 {
     "name": "martinshaw/minoru",
-    "version": "0.2.2",
+    "version": "0.3.1",
     "description": "Generate simple, fast and powerful CMS functionality for your Laravel application. Forms, Filament panel, and typed frontend hooks.",
     "type": "library",
     "license": "proprietary",
@@ -41,7 +41,10 @@
             "providers": [
                 "Minoru\\Laravel\\MinoruServiceProvider",
                 "Minoru\\Laravel\\Filament\\MinoruPanelProvider"
-            ]
+            ],
+            "aliases": {
+                "MinoruSetting": "Minoru\\Laravel\\Facades\\MinoruSetting"
+            }
         }
     },
     "scripts": {

@@ -27,6 +27,7 @@ class MinoruPanel
             ->path(config('minoru.panel.path', 'client'))
             ->authGuard(config('minoru.panel.auth_guard', 'web'))
             ->brandName(static::brandName())
+            ->navigationGroups(['Forms', 'Articles', 'Settings', 'System'])
             ->middleware([
                 DisableBladeIconComponents::class,
                 EncryptCookies::class,

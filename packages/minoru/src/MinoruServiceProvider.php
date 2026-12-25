@@ -2,8 +2,11 @@
 
 namespace Minoru\Laravel;
 
+use Illuminate\Foundation\AliasLoader;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
+use Minoru\Laravel\Articles\ArticleTypeDiscovery;
+use Minoru\Laravel\Articles\ArticleTypeRegistry;
 use Minoru\Laravel\Commands\DiscoverCommand;
 use Minoru\Laravel\Commands\GenerateCommand;
 use Minoru\Laravel\Commands\InfoCommand;
@@ -12,9 +15,14 @@ use Minoru\Laravel\Commands\MakeArticleCommand;
 use Minoru\Laravel\Commands\MakeArticleTagCommand;
 use Minoru\Laravel\Commands\MakeArticleTypeCommand;
 use Minoru\Laravel\Commands\MakeFormCommand;
+use Minoru\Laravel\Commands\MakeSettingCommand;
+use Minoru\Laravel\Facades\MinoruSetting;
 use Minoru\Laravel\Forms\FormDiscovery;
 use Minoru\Laravel\Forms\FormRegistry;
 use Minoru\Laravel\Forms\SchemaInspector;
+use Minoru\Laravel\Settings\SettingDiscovery;
+use Minoru\Laravel\Settings\SettingManager;
+use Minoru\Laravel\Settings\SettingRegistry;
 use Minoru\Laravel\Support\ArticlePresenter;
 use Minoru\Laravel\Support\ArticleQuery;
 use Minoru\Laravel\Support\ArticleScaffolder;
@@ -41,6 +49,13 @@ class MinoruServiceProvider extends ServiceProvider
         $this->app->singleton(ArticlePresenter::class);
         $this->app->singleton(ArticleScaffolder::class);
         $this->app->singleton(ArticleSeoGenerator::class);
+        $this->app->singleton(SettingDiscovery::class);
+        $this->app->singleton(SettingRegistry::class);
+        $this->app->singleton(SettingManager::class);
+        $this->app->singleton(ArticleTypeDiscovery::class);
+        $this->app->singleton(ArticleTypeRegistry::class);
+
+        AliasLoader::getInstance()->alias('MinoruSetting', MinoruSetting::class);
     }
 
     public function boot(): void
@@ -65,6 +80,7 @@ class MinoruServiceProvider extends ServiceProvider
             $this->commands([
                 InstallCommand::class,
                 MakeFormCommand::class,
+                MakeSettingCommand::class,
                 MakeArticleTypeCommand::class,
                 MakeArticleCommand::class,
                 MakeArticleTagCommand::class,
@@ -77,6 +93,14 @@ class MinoruServiceProvider extends ServiceProvider
         try {
             if ($this->app->bound('db') && Schema::hasTable('minoru_forms')) {
                 $this->app->make(FormRegistry::class)->sync();
+            }
+
+            if ($this->app->bound('db') && Schema::hasTable('minoru_settings')) {
+                $this->app->make(SettingRegistry::class)->sync();
+            }
+
+            if ($this->app->bound('db') && Schema::hasTable('minoru_article_types')) {
+                $this->app->make(ArticleTypeRegistry::class)->sync();
             }
         } catch (\Throwable) {
             // Database may not be ready during install.
