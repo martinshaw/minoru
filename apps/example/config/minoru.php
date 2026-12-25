@@ -34,6 +34,7 @@ return [
 
     'articles' => [
         'route_prefix' => 'minoru/articles',
+        'public_path' => '/blog/{slug}',
         'seo' => [
             'enabled' => env('MINORU_ARTICLE_SEO', false),
             'provider' => env('MINORU_ARTICLE_SEO_PROVIDER'),

@@ -16,6 +16,22 @@ class EditArticle extends EditRecord
 {
     protected static string $resource = ArticleResource::class;
 
+    /**
+     * @return array<Action>
+     */
+    protected function getFormActions(): array
+    {
+        return [
+            $this->getSaveFormAction(),
+            ArticleResource::publishAction()
+                ->record(fn (): Article => $this->getRecord())
+                ->after(fn () => $this->refreshFormData(['published_at'])),
+            ArticleResource::openArticleAction()
+                ->record(fn (): Article => $this->getRecord()),
+            $this->getCancelFormAction(),
+        ];
+    }
+
     protected function getHeaderActions(): array
     {
         return [

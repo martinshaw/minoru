@@ -1,9 +1,11 @@
 <?php
 
+use Filament\Actions\Testing\TestAction;
 use Illuminate\Support\Facades\File;
 use Livewire\Livewire;
 use Minoru\Laravel\Ai\ArticleSeoAgent;
 use Minoru\Laravel\Filament\Resources\Articles\Pages\EditArticle;
+use Minoru\Laravel\Filament\Resources\Articles\Pages\ListArticles;
 use Minoru\Laravel\Models\Article;
 use Minoru\Laravel\Models\ArticleTag;
 use Minoru\Laravel\Models\ArticleType;
@@ -158,6 +160,51 @@ it('renders a rich editor document as HTML', function () {
             ['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'Hello']]],
         ],
     ]))->toBe('<p>Hello</p>');
+});
+
+it('publishes and unpublishes from the article form and table', function () {
+    config(['minoru.articles.public_path' => '/blog/{slug}']);
+
+    $editor = User::query()->create([
+        'name' => 'Editor',
+        'email' => 'editor@example.test',
+        'password' => 'password',
+        'panel' => true,
+    ]);
+
+    $this->actingAs($editor);
+
+    $article = publishedArticle(articleType(), [
+        'published_at' => null,
+        'name' => 'Draft note',
+    ]);
+
+    Livewire::test(EditArticle::class, ['record' => $article->getRouteKey()])
+        ->assertSee('Publish')
+        ->callAction(TestAction::make('publish')->schemaComponent('form-actions', 'content'));
+
+    expect($article->fresh()->published_at)->not->toBeNull();
+
+    Livewire::test(EditArticle::class, ['record' => $article->getRouteKey()])
+        ->assertSee('Unpublish')
+        ->assertSee('Open article')
+        ->callAction(TestAction::make('publish')->schemaComponent('form-actions', 'content'));
+
+    expect($article->fresh()->published_at)->toBeNull();
+
+    Livewire::test(ListArticles::class)
+        ->callTableAction('publish', $article);
+
+    expect($article->fresh()->published_at)->not->toBeNull();
+
+    Livewire::test(ListArticles::class)
+        ->assertTableActionVisible('openArticle', $article)
+        ->callTableAction('publish', $article);
+
+    expect($article->fresh()->published_at)->toBeNull();
+
+    Livewire::test(ListArticles::class)
+        ->assertTableActionHidden('openArticle', $article->fresh());
 });
 
 it('clears published at from the article form', function () {
