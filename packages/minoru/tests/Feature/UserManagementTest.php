@@ -20,13 +20,13 @@ it('lists users and opens the create page when user management is enabled', func
     $user = panelEditor();
 
     $this->actingAs($user)
-        ->get('/minoru/users')
+        ->get('/client/users')
         ->assertOk()
         ->assertSee('Users')
         ->assertSee('editor@example.test');
 
     $this->actingAs($user)
-        ->get('/minoru/users/create')
+        ->get('/client/users/create')
         ->assertOk()
         ->assertSee('Password');
 });
@@ -77,7 +77,7 @@ it('resets a user password from the panel', function () {
 });
 
 it('shows the filament password reset request page', function () {
-    $this->get('/minoru/password-reset/request')
+    $this->get('/client/password-reset/request')
         ->assertOk()
         ->assertSee('email');
 });

@@ -43,7 +43,7 @@ class ContactForm extends Form
 
     public static function responseTableColumns(): array
     {
-        return ['name', 'email'];
+        return ['name', 'email', 'topic'];
     }
 
     public static function beforeValidate(array $data, bool $updating): array

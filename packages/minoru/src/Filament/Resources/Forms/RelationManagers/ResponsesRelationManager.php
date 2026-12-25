@@ -40,7 +40,16 @@ class ResponsesRelationManager extends RelationManager
             $field = $definition->field($fieldName);
             $columns[] = TextColumn::make('data.'.$fieldName)
                 ->label($field?->label ?? $fieldName)
-                ->formatStateUsing(fn ($state): string => $this->displayValue($field, $state));
+                ->formatStateUsing(fn ($state): string => $this->displayValue($field, $state))
+                ->description(function ($state) use ($field): ?string {
+                    if ($field?->options === null || ! is_scalar($state)) {
+                        return null;
+                    }
+
+                    $value = (string) $state;
+
+                    return array_key_exists($value, $field->options) ? $value : null;
+                });
         }
 
         return $table
