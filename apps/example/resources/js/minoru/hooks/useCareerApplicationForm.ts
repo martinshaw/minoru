@@ -21,19 +21,25 @@ export function useCareerApplicationForm(initial: Partial<CareerApplicationData>
         hasFiles: true,
         idempotencyKey,
         setError: form.setError,
+        clearErrors: form.clearErrors,
       }),
     update: (id: number) =>
       minoruRequest('patch', `/minoru/forms/career-application/responses/${id}`, form.data, {
         hasFiles: true,
         setError: form.setError,
+        clearErrors: form.clearErrors,
       }),
     destroy: (id: number) =>
-      minoruRequest('delete', `/minoru/forms/career-application/responses/${id}`, {}, { hasFiles: false }),
+      minoruRequest('delete', `/minoru/forms/career-application/responses/${id}`, {}, {
+        hasFiles: false,
+        clearErrors: form.clearErrors,
+      }),
     validate: () =>
       minoruRequest('post', '/minoru/forms/career-application/responses', form.data, {
         hasFiles: true,
         precognitive: true,
         setError: form.setError,
+        clearErrors: form.clearErrors,
       }),
   }
 }

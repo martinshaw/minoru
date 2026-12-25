@@ -3,6 +3,7 @@ type RequestOptions = {
   idempotencyKey?: string
   precognitive?: boolean
   setError?: (field: string, message: string) => void
+  clearErrors?: () => void
 }
 
 export type MinoruStoredFile = {
@@ -70,6 +71,7 @@ export async function minoruRequest(
   if (response.status === 422) {
     const payload = await response.json()
     const errors = payload.errors ?? {}
+    options.clearErrors?.()
     Object.entries(errors).forEach(([field, messages]) => {
       const message = Array.isArray(messages) ? String(messages[0]) : String(messages)
       options.setError?.(field, message)
@@ -80,6 +82,8 @@ export async function minoruRequest(
   if (!response.ok) {
     throw new Error(`Minoru request failed with ${response.status}`)
   }
+
+  options.clearErrors?.()
 
   if (response.status === 204 || options.precognitive) {
     return { ok: true, status: response.status, data: null }

@@ -16,7 +16,10 @@ it('generates typed hooks for discovered forms', function () {
         ->toContain('resume: File | null')
         ->toContain('MinoruStoredFile')
         ->and(File::get($output.'/hooks/useCareerApplicationForm.ts'))
-        ->toContain('hasFiles: true');
+        ->toContain('hasFiles: true')
+        ->toContain('clearErrors: form.clearErrors')
+        ->and(File::get($output.'/runtime.ts'))
+        ->toContain('options.clearErrors?.()');
 
     File::deleteDirectory($output);
 });
