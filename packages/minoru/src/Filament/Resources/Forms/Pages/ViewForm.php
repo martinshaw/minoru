@@ -57,28 +57,35 @@ class ViewForm extends ViewRecord
         $form = $this->getRecord();
         $definition = $form->definition();
 
+        $components = [];
+
+        if ($definition->isEditable('title')) {
+            $components[] = TextInput::make('title');
+        }
+
+        if ($definition->isEditable('description')) {
+            $components[] = Textarea::make('description');
+        }
+
+        if ($definition->isEditable('canCreateResponse')) {
+            $components[] = Toggle::make('canCreateResponse')
+                ->label('Can create response');
+        }
+
+        if ($definition->isEditable('authGuards')) {
+            $components[] = TagsInput::make('authGuards');
+        }
+
+        if ($definition->isEditable('responseTableColumns')) {
+            $components[] = TagsInput::make('responseTableColumns');
+        }
+
         return $schema
             ->statePath('settings')
-            ->components([
+            ->components($components === [] ? [] : [
                 Section::make('Form definition')
-                    ->description('These values come from the form class. Editable fields can be changed here.')
-                    ->components([
-                        TextInput::make('name')
-                            ->disabled()
-                            ->dehydrated(false)
-                            ->formatStateUsing(fn () => $definition->name()),
-                        TextInput::make('title')
-                            ->disabled(! $definition->isEditable('title')),
-                        Textarea::make('description')
-                            ->disabled(! $definition->isEditable('description')),
-                        Toggle::make('canCreateResponse')
-                            ->label('Can create response')
-                            ->disabled(! $definition->isEditable('canCreateResponse')),
-                        TagsInput::make('authGuards')
-                            ->disabled(! $definition->isEditable('authGuards')),
-                        TagsInput::make('responseTableColumns')
-                            ->disabled(! $definition->isEditable('responseTableColumns')),
-                    ]),
+                    ->description('These values can be changed here.')
+                    ->components($components),
             ]);
     }
 
