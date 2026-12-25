@@ -63,7 +63,23 @@ class ArticleResource extends Resource
     {
         return $schema->components([
             TextInput::make('name')->required()->maxLength(255),
-            TextInput::make('slug')->maxLength(255)->unique(ignoreRecord: true),
+            TextInput::make('slug')
+                ->maxLength(255)
+                ->unique(ignoreRecord: true)
+                ->live(onBlur: true)
+                ->helperText(function (?Article $record, Get $get): ?string {
+                    if ($record === null) {
+                        return null;
+                    }
+
+                    $slug = trim((string) $get('slug'));
+
+                    if ($slug === (string) $record->slug) {
+                        return null;
+                    }
+
+                    return 'Changing the slug changes the public article address.';
+                }),
             Select::make('article_type_id')
                 ->label('Type')
                 ->relationship('type', 'name')
