@@ -30,10 +30,14 @@ export default function Client() {
                     <fieldset className="grid gap-2 text-sm">
                         <legend>Rating</legend>
                         <div className="flex gap-4">
-                            {['great', 'good', 'mixed'].map((value) => (
+                            {[
+                                { value: 'great', caption: 'Great' },
+                                { value: 'good', caption: 'Good' },
+                                { value: 'mixed', caption: 'Mixed' },
+                            ].map(({ value, caption }) => (
                                 <label key={value} className="flex items-center gap-2">
                                     <input type="radio" name="client-rating" checked={form.data.rating === value} onChange={() => form.setData('rating', value)} />
-                                    {value}
+                                    {caption}
                                 </label>
                             ))}
                         </div>
