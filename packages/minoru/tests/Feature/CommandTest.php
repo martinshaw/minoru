@@ -1,0 +1,50 @@
+<?php
+
+use Illuminate\Support\Facades\File;
+use Minoru\Laravel\Tests\Fixtures\Forms\ContactForm;
+
+it('generates typed hooks for discovered forms', function () {
+    $output = sys_get_temp_dir().'/minoru-frontend-'.uniqid();
+    config(['minoru.frontend.output' => $output]);
+
+    $this->artisan('minoru:generate')->assertSuccessful();
+
+    expect(File::get($output.'/hooks/useContactForm.ts'))
+        ->toContain('export function useContactForm')
+        ->toContain("from '@inertiajs/react'")
+        ->and(File::get($output.'/forms/career-application.ts'))
+        ->toContain('resume: File | null')
+        ->toContain('MinoruStoredFile')
+        ->and(File::get($output.'/hooks/useCareerApplicationForm.ts'))
+        ->toContain('hasFiles: true');
+
+    File::deleteDirectory($output);
+});
+
+it('scaffolds a form class', function () {
+    $directory = sys_get_temp_dir().'/minoru-forms-'.uniqid();
+    config([
+        'minoru.forms.discover_in' => $directory,
+        'minoru.forms.discover_namespace' => 'Minoru\\Laravel\\Tests\\Generated',
+        'minoru.forms.classes' => [],
+        'minoru.frontend.output' => $directory.'/js',
+    ]);
+
+    $this->artisan('minoru:make:form', ['name' => 'StudioContact'])->assertSuccessful();
+
+    expect(File::get($directory.'/StudioContact.php'))
+        ->toContain('class StudioContact extends Form')
+        ->toContain("return 'studio-contact'");
+
+    File::deleteDirectory($directory);
+});
+
+it('reports discovered forms', function () {
+    $this->artisan('minoru:info')
+        ->expectsOutputToContain('contact')
+        ->assertSuccessful();
+});
+
+it('keeps contact defaults available to commands', function () {
+    expect(ContactForm::name())->toBe('contact');
+});

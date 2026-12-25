@@ -1,0 +1,18 @@
+<?php
+
+use App\Http\Controllers\StudioController;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', [StudioController::class, 'home'])->name('home');
+Route::get('/services', [StudioController::class, 'services'])->name('services');
+Route::get('/work', [StudioController::class, 'work'])->name('work');
+Route::get('/careers', [StudioController::class, 'careers'])->name('careers');
+Route::get('/about', [StudioController::class, 'about'])->name('about');
+Route::get('/contact', [StudioController::class, 'contact'])->name('contact');
+
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('/client', [StudioController::class, 'client'])->name('client');
+    Route::inertia('dashboard', 'dashboard')->name('dashboard');
+});
+
+require __DIR__.'/settings.php';

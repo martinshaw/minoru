@@ -1,0 +1,17 @@
+{
+    "name": "martinshaw/minoru-monorepo",
+    "description": "Minoru monorepo: Laravel CMS package, example app, and docs site.",
+    "type": "project",
+    "license": "proprietary",
+    "authors": [
+        {
+            "name": "Martin Shaw",
+            "email": "hello@martinshaw.co"
+        }
+    ],
+    "scripts": {
+        "test": "composer test --working-dir=packages/minoru",
+        "docs:dev": "npm --prefix pages run dev",
+        "docs:build": "npm --prefix pages run build"
+    }
+}

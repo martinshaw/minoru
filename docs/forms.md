@@ -1,0 +1,66 @@
+# Forms
+
+Forms are PHP classes. Minoru discovers them the same way Filament discovers pages: when at least one form class exists, **Forms** appears in the panel sidebar.
+
+```bash
+php artisan minoru:make:form StudioContact
+```
+
+```php
+use Filament\Forms\Components\TextInput;
+use Minoru\Laravel\Forms\Form;
+
+class StudioContact extends Form
+{
+    public static function name(): string
+    {
+        return 'studio-contact';
+    }
+
+    public static function schema(): array
+    {
+        return [
+            TextInput::make('name')->required(),
+            TextInput::make('email')->email()->required(),
+        ];
+    }
+}
+```
+
+## Configurable methods
+
+| Method | Default |
+| --- | --- |
+| `name()` | Kebab case class name |
+| `title()` | Headline inferred from the name |
+| `description()` | Empty |
+| `canCreateResponse()` | `true` |
+| `authGuards()` | None |
+| `responseTableColumns()` | None |
+| `schema()` | Required |
+| `createRules()` / `updateRules()` | Merged with schema rules |
+| `beforeValidate()` / `beforeStore()` | Return the data unchanged |
+| `canDeleteResponse()` | `true` |
+
+The Forms index lists name, response count, and whether the form accepts responses. The view page shows the definition. Fields stay disabled unless the class returns an editable value.
+
+## Editable values
+
+```php
+public static function title(): string|EditableValue
+{
+    return static::editable('string', 'Studio contact');
+}
+```
+
+Client changes are stored in `minoru_form_settings` and used when the form is displayed and submitted.
+
+## HTTP
+
+Responses are available under `/minoru/forms/{form}`:
+
+- `GET /{form}` definition
+- `POST /{form}/responses` create
+- `GET|PATCH|DELETE /{form}/responses/{response}`
+
+Create and update accept Laravel precognition. Create accepts an `Idempotency-Key` header.

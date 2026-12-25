@@ -1,0 +1,53 @@
+name: Release package
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Match the tag to the package version
+        id: version
+        run: |
+          VERSION=$(php -r 'echo json_decode(file_get_contents("packages/minoru/composer.json"), true)["version"];')
+          TAG="${GITHUB_REF_NAME#v}"
+          if [ "$VERSION" != "$TAG" ]; then
+            echo "Tag ${GITHUB_REF_NAME} does not match package version ${VERSION}."
+            exit 1
+          fi
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+
+      - name: Archive the package files
+        run: |
+          mkdir -p dist
+          tar \
+            --exclude='minoru/vendor' \
+            --exclude='minoru/tests' \
+            --exclude='minoru/.phpunit.result.cache' \
+            -czf "dist/minoru-${{ steps.version.outputs.version }}.tar.gz" \
+            -C packages minoru
+          (
+            cd packages/minoru
+            zip -r "../../dist/minoru-${{ steps.version.outputs.version }}.zip" . \
+              -x 'vendor/*' \
+              -x 'tests/*' \
+              -x '.phpunit.result.cache'
+          )
+
+      - name: Publish the GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Minoru ${{ steps.version.outputs.version }}
+          files: |
+            dist/minoru-${{ steps.version.outputs.version }}.tar.gz
+            dist/minoru-${{ steps.version.outputs.version }}.zip
+          generate_release_notes: true
+          fail_on_unmatched_files: true

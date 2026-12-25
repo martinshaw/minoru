@@ -1,0 +1,15 @@
+# Reduce indexing cost. Source of truth remains in git.
+**/vendor/
+**/node_modules/
+**/dist/
+**/.astro/
+**/storage/
+**/bootstrap/cache/
+**/*.sqlite
+**/*.sqlite-*
+**/package-lock.json
+**/composer.lock
+**/public/build/
+apps/example/resources/js/minoru/
+pages/src/doc-source/
+**/*.map

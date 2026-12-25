@@ -1,0 +1,17 @@
+/vendor/
+/node_modules/
+/apps/example/vendor/
+/apps/example/node_modules/
+/apps/example/public/build/
+/apps/example/public/hot
+/apps/example/storage/*.key
+/apps/example/.env
+/packages/minoru/vendor/
+/packages/minoru/composer.lock
+/pages/node_modules/
+/pages/dist/
+/pages/.astro/
+/pages/src/doc-source/
+*.sqlite
+.DS_Store
+/PROMPT.md

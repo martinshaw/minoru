@@ -1,0 +1,15 @@
+# Install wizard
+
+`php artisan minoru:install` is an interactive setup command.
+
+It asks for:
+
+- Panel path, default `minoru`
+- Authentication UI: Filament login, or the application's own login route
+- Auth guard
+- Application login URL, when application authentication is selected
+- Site name
+
+The command publishes `config/minoru.php` and the package migrations, creates `app/Minoru/Forms`, migrates, syncs discovered forms, and runs `minoru:generate`.
+
+Use `--no-interaction` to accept the defaults.
