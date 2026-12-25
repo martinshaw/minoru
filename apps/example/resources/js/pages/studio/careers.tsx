@@ -23,16 +23,31 @@ export default function Careers() {
                 <p className="mt-4 text-[#1c1915]/75">We hire slowly, for designers, engineers, and producers who like finished work.</p>
                 <form onSubmit={submit} className="mt-8 grid gap-4">
                     {sent && <p className="text-sm text-green-800">Application received.</p>}
-                    <input className="rounded-md border bg-white px-3 py-2" placeholder="Name" value={form.data.name} onChange={(e) => form.setData('name', e.target.value)} />
-                    <input className="rounded-md border bg-white px-3 py-2" placeholder="Email" value={form.data.email} onChange={(e) => form.setData('email', e.target.value)} />
-                    <select className="rounded-md border bg-white px-3 py-2" value={form.data.role} onChange={(e) => form.setData('role', e.target.value)}>
-                        <option value="">Role</option>
-                        <option value="designer">Designer</option>
-                        <option value="engineer">Engineer</option>
-                        <option value="producer">Producer</option>
-                    </select>
-                    <textarea className="rounded-md border bg-white px-3 py-2" placeholder="A short note" value={form.data.note} onChange={(e) => form.setData('note', e.target.value)} />
-                    <input type="file" accept=".pdf,.txt" onChange={(e) => form.setData('cv', e.target.files?.[0] ?? null)} />
+                    <label className="grid gap-1 text-sm">
+                        Name
+                        <input id="career-name" className="rounded-md border bg-white px-3 py-2" value={form.data.name} onChange={(e) => form.setData('name', e.target.value)} />
+                    </label>
+                    <label className="grid gap-1 text-sm">
+                        Email
+                        <input id="career-email" className="rounded-md border bg-white px-3 py-2" type="email" value={form.data.email} onChange={(e) => form.setData('email', e.target.value)} />
+                    </label>
+                    <label className="grid gap-1 text-sm">
+                        Role
+                        <select id="career-role" className="rounded-md border bg-white px-3 py-2" value={form.data.role} onChange={(e) => form.setData('role', e.target.value)}>
+                            <option value="">Choose a role</option>
+                            <option value="designer">Designer</option>
+                            <option value="engineer">Engineer</option>
+                            <option value="producer">Producer</option>
+                        </select>
+                    </label>
+                    <label className="grid gap-1 text-sm">
+                        Note
+                        <textarea id="career-note" className="rounded-md border bg-white px-3 py-2" value={form.data.note} onChange={(e) => form.setData('note', e.target.value)} />
+                    </label>
+                    <label className="grid gap-1 text-sm">
+                        CV
+                        <input id="career-cv" className="rounded-md border bg-white px-3 py-2" type="file" accept=".pdf,.txt" onChange={(e) => form.setData('cv', e.target.files?.[0] ?? null)} />
+                    </label>
                     {Object.values(form.errors).map((error) => (
                         <p key={error} className="text-sm text-red-700">{error}</p>
                     ))}

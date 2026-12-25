@@ -1,10 +1,16 @@
 <?php
 
 use App\Models\User;
+use Filament\Facades\Filament;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
+use Livewire\Livewire;
+use Minoru\Laravel\Filament\Resources\Forms\Pages\ViewForm;
+use Minoru\Laravel\Filament\Resources\Forms\RelationManagers\ResponsesRelationManager;
+use Minoru\Laravel\Forms\FormRegistry;
 use Minoru\Laravel\Mail\FormResponseCreatedMail;
+use Minoru\Laravel\Models\Form;
 use Minoru\Laravel\Models\FormResponse;
 
 it('accepts a public studio contact response', function () {
@@ -96,10 +102,37 @@ it('renders the studio pages', function () {
     $this->get('/careers')->assertOk();
 });
 
-it('keeps the panel behind a session login and sends clients to the client area', function () {
-    $this->get('/minoru/forms')->assertRedirect('/minoru/login');
+it('shows an option caption and the stored value in response table cells', function () {
+    app(FormRegistry::class)->sync();
 
-    $login = $this->get('/minoru/login');
+    FormResponse::query()->create([
+        'form_name' => 'client-feedback',
+        'data' => [
+            'rating' => 'good',
+            'comment' => 'Clear process',
+            'follow_up' => false,
+        ],
+    ]);
+
+    $editor = User::query()->where('email', 'editor@northline.studio')->first()
+        ?? User::factory()->create(['is_panel' => true]);
+
+    $this->actingAs($editor);
+    Filament::setCurrentPanel(Filament::getPanel('minoru'));
+
+    Livewire::test(ResponsesRelationManager::class, [
+        'ownerRecord' => Form::query()->where('name', 'client-feedback')->first(),
+        'pageClass' => ViewForm::class,
+    ])
+        ->assertSee('Good')
+        ->assertSee('good');
+});
+
+it('keeps the panel behind a session login and sends clients to the feedback page', function () {
+    $this->get('/client/forms')->assertRedirect('/client/login');
+    $this->get('/client/password-reset/request')->assertOk();
+
+    $login = $this->get('/client/login');
     $login->assertOk();
     expect($login->headers->getCookies())->not->toBeEmpty()
         ->and($login->getContent())->not->toContain('name="csrf-token" content=""');
@@ -107,11 +140,83 @@ it('keeps the panel behind a session login and sends clients to the client area'
     $editor = User::query()->where('email', 'editor@northline.studio')->first()
         ?? User::factory()->create(['is_panel' => true]);
 
+    User::factory()->create([
+        'email' => 'client@northline.studio',
+        'is_panel' => false,
+    ]);
+
     $this->actingAs($editor)
-        ->get('/minoru/forms')
+        ->get('/client/forms')
         ->assertOk();
 
     $this->actingAs($editor)
-        ->get('/client')
+        ->get('/feedback')
         ->assertOk();
+
+    $this->actingAs($editor)
+        ->get('/client/users')
+        ->assertOk()
+        ->assertSee('Users')
+        ->assertSee('client@northline.studio');
+
+    $this->postJson('/minoru/forms/studio-contact/responses', [
+        'name' => 'Ada',
+        'email' => 'ada@example.test',
+        'topic' => 'general',
+        'message' => 'Still on the API path',
+        'subscribe' => false,
+    ])->assertCreated();
 });
+
+it('shows only editable form settings without the section preamble', function () {
+    app(FormRegistry::class)->sync();
+
+    $editor = User::factory()->create(['is_panel' => true]);
+
+    $this->actingAs($editor)
+        ->get('/client/forms/studio-contact')
+        ->assertOk()
+        ->assertSee('Title')
+        ->assertSee('Description')
+        ->assertDontSee('Can create response')
+        ->assertDontSee('Auth guards')
+        ->assertDontSee('Response table columns')
+        ->assertDontSee('Form definition')
+        ->assertDontSee('These values come from the form class. Editable fields can be changed here.')
+        ->assertSee('Save');
+
+    $this->actingAs($editor)
+        ->get('/client/forms/client-feedback')
+        ->assertOk()
+        ->assertDontSee('Form definition')
+        ->assertDontSee('Can create response')
+        ->assertDontSee('Save');
+});
+
+it('uses form titles in the panel breadcrumb and page title', function () {
+    app(FormRegistry::class)->sync();
+
+    $editor = User::query()->where('email', 'editor@northline.studio')->first()
+        ?? User::factory()->create(['is_panel' => true]);
+
+    $contact = $this->actingAs($editor)->get('/client/forms/studio-contact');
+    $contact->assertOk()
+        ->assertSee('View Studio contact', false)
+        ->assertDontSee('View studio-contact', false);
+
+    expect(exampleFormPanelBreadcrumb($contact->getContent()))->toBe('Forms Studio contact View');
+
+    $feedback = $this->actingAs($editor)->get('/client/forms/client-feedback');
+    $feedback->assertOk()
+        ->assertSee('View Client feedback', false)
+        ->assertDontSee('View client-feedback', false);
+
+    expect(exampleFormPanelBreadcrumb($feedback->getContent()))->toBe('Forms Client feedback View');
+});
+
+function exampleFormPanelBreadcrumb(string $html): string
+{
+    preg_match('/<nav\s+class="fi-breadcrumbs".*?<\/nav>/s', $html, $match);
+
+    return trim(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags($match[0] ?? ''))));
+}

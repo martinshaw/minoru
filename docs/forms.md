@@ -42,7 +42,7 @@ class StudioContact extends Form
 | `beforeValidate()` / `beforeStore()` | Return the data unchanged |
 | `canDeleteResponse()` | `true` |
 
-The Forms index lists name, response count, and whether the form accepts responses. The view page shows the definition. Fields stay disabled unless the class returns an editable value.
+The Forms index lists name, response count, and whether the form accepts responses. Breadcrumbs and the view page title use the form title. The view page shows only the definition fields that return an editable value. Response table cells for select and radio fields show the option caption, with the stored value in small text underneath. Opening a response shows every submitted field, with option labels and uploaded file names.
 
 ## Editable values
 

@@ -21,14 +21,14 @@ class InstallCommand extends Command
         $this->callSilent('vendor:publish', ['--tag' => 'minoru-config']);
         $this->callSilent('vendor:publish', ['--tag' => 'minoru-migrations']);
 
-        $path = 'minoru';
+        $path = 'client';
         $auth = 'filament';
         $guard = 'web';
         $loginUrl = '/login';
         $siteName = config('app.name', 'Minoru');
 
         if (! $this->option('no-interaction') && $this->input->isInteractive()) {
-            $path = text('Panel path', default: 'minoru', required: true);
+            $path = text('Panel path', default: 'client', required: true);
             $auth = select('Backend authentication UI', [
                 'filament' => 'Filament login',
                 'application' => 'Application login',
@@ -67,7 +67,7 @@ class InstallCommand extends Command
         }
 
         $contents = File::get($configPath);
-        $contents = preg_replace("/'path' => 'minoru'/", "'path' => '{$path}'", $contents, 1) ?? $contents;
+        $contents = preg_replace("/'path' => 'client'/", "'path' => '{$path}'", $contents, 1) ?? $contents;
         $contents = preg_replace("/'auth' => env\('MINORU_PANEL_AUTH', 'filament'\)/", "'auth' => env('MINORU_PANEL_AUTH', '{$auth}')", $contents, 1) ?? $contents;
         $contents = preg_replace("/'auth_guard' => 'web'/", "'auth_guard' => '{$guard}'", $contents, 1) ?? $contents;
         $contents = preg_replace("/'login_url' => '\/login'/", "'login_url' => '{$loginUrl}'", $contents, 1) ?? $contents;

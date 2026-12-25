@@ -19,19 +19,25 @@ export function useClientFeedbackForm(initial: Partial<ClientFeedbackData> = {})
         hasFiles: false,
         idempotencyKey,
         setError: form.setError,
+        clearErrors: form.clearErrors,
       }),
     update: (id: number) =>
       minoruRequest('patch', `/minoru/forms/client-feedback/responses/${id}`, form.data, {
         hasFiles: false,
         setError: form.setError,
+        clearErrors: form.clearErrors,
       }),
     destroy: (id: number) =>
-      minoruRequest('delete', `/minoru/forms/client-feedback/responses/${id}`, {}, { hasFiles: false }),
+      minoruRequest('delete', `/minoru/forms/client-feedback/responses/${id}`, {}, {
+        hasFiles: false,
+        clearErrors: form.clearErrors,
+      }),
     validate: () =>
       minoruRequest('post', '/minoru/forms/client-feedback/responses', form.data, {
         hasFiles: false,
         precognitive: true,
         setError: form.setError,
+        clearErrors: form.clearErrors,
       }),
   }
 }

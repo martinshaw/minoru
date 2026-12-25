@@ -24,19 +24,25 @@ export function useProjectBriefForm(initial: Partial<ProjectBriefData> = {}) {
         hasFiles: true,
         idempotencyKey,
         setError: form.setError,
+        clearErrors: form.clearErrors,
       }),
     update: (id: number) =>
       minoruRequest('patch', `/minoru/forms/project-brief/responses/${id}`, form.data, {
         hasFiles: true,
         setError: form.setError,
+        clearErrors: form.clearErrors,
       }),
     destroy: (id: number) =>
-      minoruRequest('delete', `/minoru/forms/project-brief/responses/${id}`, {}, { hasFiles: false }),
+      minoruRequest('delete', `/minoru/forms/project-brief/responses/${id}`, {}, {
+        hasFiles: false,
+        clearErrors: form.clearErrors,
+      }),
     validate: () =>
       minoruRequest('post', '/minoru/forms/project-brief/responses', form.data, {
         hasFiles: true,
         precognitive: true,
         setError: form.setError,
+        clearErrors: form.clearErrors,
       }),
   }
 }

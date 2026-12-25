@@ -113,19 +113,25 @@ export function {$hook}(initial: Partial<{$type}Data> = {}) {
         hasFiles: {$this->bool($hasFiles)},
         idempotencyKey,
         setError: form.setError,
+        clearErrors: form.clearErrors,
       }),
     update: (id: number) =>
       minoruRequest('patch', `/minoru/forms/{$slug}/responses/\${id}`, form.data, {
         hasFiles: {$this->bool($hasFiles)},
         setError: form.setError,
+        clearErrors: form.clearErrors,
       }),
     destroy: (id: number) =>
-      minoruRequest('delete', `/minoru/forms/{$slug}/responses/\${id}`, {}, { hasFiles: false }),
+      minoruRequest('delete', `/minoru/forms/{$slug}/responses/\${id}`, {}, {
+        hasFiles: false,
+        clearErrors: form.clearErrors,
+      }),
     validate: () =>
       minoruRequest('post', '/minoru/forms/{$slug}/responses', form.data, {
         hasFiles: {$this->bool($hasFiles)},
         precognitive: true,
         setError: form.setError,
+        clearErrors: form.clearErrors,
       }),
   }
 }
@@ -141,6 +147,7 @@ type RequestOptions = {
   idempotencyKey?: string
   precognitive?: boolean
   setError?: (field: string, message: string) => void
+  clearErrors?: () => void
 }
 
 export type MinoruStoredFile = {
@@ -208,6 +215,7 @@ export async function minoruRequest(
   if (response.status === 422) {
     const payload = await response.json()
     const errors = payload.errors ?? {}
+    options.clearErrors?.()
     Object.entries(errors).forEach(([field, messages]) => {
       const message = Array.isArray(messages) ? String(messages[0]) : String(messages)
       options.setError?.(field, message)
@@ -218,6 +226,8 @@ export async function minoruRequest(
   if (!response.ok) {
     throw new Error(`Minoru request failed with ${response.status}`)
   }
+
+  options.clearErrors?.()
 
   if (response.status === 204 || options.precognitive) {
     return { ok: true, status: response.status, data: null }
