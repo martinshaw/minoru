@@ -13,27 +13,20 @@ use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
-use Minoru\Laravel\Filament\Resources\Forms\FormResource;
-use Minoru\Laravel\Filament\Widgets\FormsOverviewWidget;
 use Minoru\Laravel\Http\Middleware\RedirectToApplicationLogin;
 
 class MinoruPanel
 {
-    public static function configure(Panel $panel): Panel
+    public static function configure(Panel $panel, ?MinoruPlugin $plugin = null): Panel
     {
         $auth = config('minoru.panel.auth', 'filament');
+        $plugin ??= MinoruPlugin::make();
 
         $panel
             ->id(config('minoru.panel.id', 'minoru'))
             ->path(config('minoru.panel.path', 'minoru'))
             ->authGuard(config('minoru.panel.auth_guard', 'web'))
             ->brandName(static::brandName())
-            ->resources([
-                FormResource::class,
-            ])
-            ->widgets([
-                FormsOverviewWidget::class,
-            ])
             ->middleware([
                 DisableBladeIconComponents::class,
                 EncryptCookies::class,
@@ -49,12 +42,20 @@ class MinoruPanel
                 Authenticate::class,
             ]);
 
+        if (! $panel->hasPlugin($plugin->getId())) {
+            $panel->plugin($plugin);
+        }
+
         if ($auth === 'application') {
             $panel->middleware([
                 RedirectToApplicationLogin::class,
             ], isPersistent: true);
         } else {
             $panel->login();
+
+            if ($plugin->hasPasswordReset()) {
+                $panel->passwordReset();
+            }
         }
 
         return $panel;

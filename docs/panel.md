@@ -30,3 +30,25 @@ $panel->plugin(MinoruPlugin::make());
 ```
 
 `MinoruPanel::configure($panel)` applies the package defaults used by the bundled panel provider.
+
+## Users and passwords
+
+User management stays off until the panel declaration turns it on:
+
+```php
+use Minoru\Laravel\Filament\MinoruPanel;
+use Minoru\Laravel\Filament\MinoruPlugin;
+
+return MinoruPanel::configure(
+    $panel->default(),
+    MinoruPlugin::make()
+        ->users(panelColumn: 'is_panel')
+        ->passwordReset(),
+);
+```
+
+`users()` adds a Users resource. Panel users can create accounts, edit names and emails, and reset any user's password. `panelColumn` is optional. When it is set, the form includes a panel-access toggle for that column.
+
+`passwordReset()` adds Filament's password reset pages to the panel login. Those pages email a reset link to users who can access the panel.
+
+When the application declares its own panel provider, set `minoru.panel.enabled` to `false` so the package panel is not registered twice.

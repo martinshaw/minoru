@@ -25,6 +25,8 @@ php artisan make:filament-user
 
 Then open `/minoru`.
 
+To let panel users manage accounts, declare the panel with `MinoruPlugin::make()->users()->passwordReset()`. See [Panel and authentication](panel.md).
+
 ## Next steps
 
 - [Install wizard](install.md)

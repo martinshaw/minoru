@@ -15,6 +15,8 @@ Seeded users:
 - `editor@northline.studio` / `password` can sign in at `/minoru/login` and open `/minoru`
 - `client@northline.studio` / `password` can use Client login and then open `/client`
 
+The example panel declaration enables user management and password reset. Editors can open Users in the panel, create accounts, and reset passwords.
+
 ## Upcoming
 
 Pages and Articles are planned. This release ships Forms, the panel, and the generated frontend hooks.

@@ -11,7 +11,13 @@ class MinoruPanelProvider extends PanelProvider
     {
         return MinoruPanel::configure(
             $panel->default(),
+            $this->plugin(),
         );
+    }
+
+    public function plugin(): MinoruPlugin
+    {
+        return MinoruPlugin::make();
     }
 
     public function register(): void
