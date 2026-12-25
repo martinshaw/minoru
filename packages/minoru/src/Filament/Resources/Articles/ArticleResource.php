@@ -184,7 +184,7 @@ class ArticleResource extends Resource
                 TextColumn::make('author.name')->label('Author')->placeholder('—'),
                 TextColumn::make('published_at')->dateTime()->placeholder('Draft')->sortable(),
             ])
-            ->defaultSort('published_at', 'desc')
+            ->defaultSort('created_at', 'desc')
             ->recordActions([
                 ActionGroup::make([
                     static::publishAction(),

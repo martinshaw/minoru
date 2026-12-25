@@ -163,6 +163,33 @@ it('renders a rich editor document as HTML', function () {
     ]))->toBe('<p>Hello</p>');
 });
 
+it('lists panel articles from newest created_at to oldest', function () {
+    $editor = User::query()->create([
+        'name' => 'Editor',
+        'email' => 'editor@example.test',
+        'password' => 'password',
+        'panel' => true,
+    ]);
+
+    $this->actingAs($editor);
+
+    $type = articleType();
+    $older = publishedArticle($type, [
+        'name' => 'Older article',
+        'published_at' => now(),
+    ]);
+    $newer = publishedArticle($type, [
+        'name' => 'Newer article',
+        'published_at' => now()->subDays(10),
+    ]);
+
+    $older->forceFill(['created_at' => now()->subDay()])->save();
+    $newer->forceFill(['created_at' => now()])->save();
+
+    Livewire::test(ListArticles::class)
+        ->assertCanSeeTableRecords([$newer->fresh(), $older->fresh()], inOrder: true);
+});
+
 it('publishes and unpublishes from the article form and table', function () {
     config(['minoru.articles.public_path' => '/blog/{slug}']);
 
