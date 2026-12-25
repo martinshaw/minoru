@@ -10,6 +10,6 @@ It asks for:
 - Application login URL, when application authentication is selected
 - Site name
 
-The command publishes `config/minoru.php` and the package migrations, creates `app/Minoru/Forms`, migrates, syncs discovered forms, and runs `minoru:generate`.
+The command publishes `config/minoru.php` and the package migrations, creates `app/Minoru/Forms`, migrates, syncs discovered forms, and runs `minoru:generate`. Article tables are included in those migrations. Create the first article type with `minoru:make:article-type` after install.
 
 Use `--no-interaction` to accept the defaults.

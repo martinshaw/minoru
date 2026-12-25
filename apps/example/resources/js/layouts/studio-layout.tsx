@@ -1,18 +1,19 @@
 import { Link, usePage } from '@inertiajs/react';
 import { FormEvent, type ReactNode, useState } from 'react';
-import { useNewsletterSignupForm } from '@/minoru';
+import { useMinoruForm } from '@/minoru';
 
 const links = [
     { href: '/services', label: 'Services' },
     { href: '/work', label: 'Work' },
     { href: '/careers', label: 'Careers' },
     { href: '/about', label: 'About' },
+    { href: '/blog', label: 'Journal' },
     { href: '/contact', label: 'Contact' },
 ];
 
 export default function StudioLayout({ children }: { children: ReactNode }) {
     const { auth } = usePage<{ auth: { user: { name: string; is_panel?: boolean } | null } }>().props;
-    const newsletter = useNewsletterSignupForm();
+    const newsletter = useMinoruForm('newsletter-signup');
     const [joined, setJoined] = useState(false);
 
     async function subscribe(event: FormEvent) {

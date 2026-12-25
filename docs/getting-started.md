@@ -1,12 +1,13 @@
 # Getting started
 
-Minoru adds a Filament panel and code-defined forms to a Laravel application.
+Minoru adds a Filament panel, code-defined forms, and articles to a Laravel application.
 
 ## Requirements
 
 - PHP 8.3 or newer
 - Laravel 13
 - Filament 5
+- Laravel AI, when article SEO generation is enabled
 
 ## Install
 
@@ -32,3 +33,5 @@ To let panel users manage accounts, declare the panel with `MinoruPlugin::make()
 - [Install wizard](install.md)
 - [Panel and authentication](panel.md)
 - [Forms](forms.md)
+- [Articles](articles.md)
+- [Frontend hooks](frontend.md)

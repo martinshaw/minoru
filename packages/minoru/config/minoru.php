@@ -32,6 +32,15 @@ return [
         ],
     ],
 
+    'articles' => [
+        'route_prefix' => 'minoru/articles',
+        'seo' => [
+            'enabled' => env('MINORU_ARTICLE_SEO', false),
+            'provider' => env('MINORU_ARTICLE_SEO_PROVIDER'),
+            'model' => env('MINORU_ARTICLE_SEO_MODEL'),
+        ],
+    ],
+
     'frontend' => [
         'output' => resource_path('js/minoru'),
     ],
