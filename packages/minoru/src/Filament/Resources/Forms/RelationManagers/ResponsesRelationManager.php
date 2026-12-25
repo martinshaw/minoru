@@ -4,12 +4,17 @@ namespace Minoru\Laravel\Filament\Resources\Forms\RelationManagers;
 
 use Filament\Actions\DeleteAction;
 use Filament\Actions\ViewAction;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Carbon;
+use Minoru\Laravel\Forms\SchemaField;
 use Minoru\Laravel\Models\Form;
 use Minoru\Laravel\Models\FormResponse;
 use Minoru\Laravel\Support\ResponseWriter;
@@ -35,17 +40,7 @@ class ResponsesRelationManager extends RelationManager
             $field = $definition->field($fieldName);
             $columns[] = TextColumn::make('data.'.$fieldName)
                 ->label($field?->label ?? $fieldName)
-                ->formatStateUsing(function ($state): string {
-                    if (is_array($state) && isset($state['original_name'])) {
-                        return (string) $state['original_name'];
-                    }
-
-                    if (is_bool($state)) {
-                        return $state ? 'Yes' : 'No';
-                    }
-
-                    return is_scalar($state) || $state === null ? (string) ($state ?? '—') : json_encode($state);
-                });
+                ->formatStateUsing(fn ($state): string => $this->displayValue($field, $state));
         }
 
         return $table
@@ -67,6 +62,127 @@ class ResponsesRelationManager extends RelationManager
 
     public function form(Schema $schema): Schema
     {
-        return $schema;
+        /** @var Form $form */
+        $form = $this->getOwnerRecord();
+        $definition = $form->definition();
+
+        $components = [
+            TextInput::make('created_at')
+                ->label('Created')
+                ->formatStateUsing(function ($state): string {
+                    if ($state === null || $state === '') {
+                        return '—';
+                    }
+
+                    return Carbon::parse($state)->timezone(config('app.timezone'))->format('M j, Y H:i');
+                }),
+        ];
+
+        foreach ($definition->fields() as $field) {
+            $name = 'data.'.$field->name;
+
+            if ($field->type === 'textarea') {
+                $components[] = Textarea::make($name)
+                    ->label($field->label)
+                    ->rows(4);
+
+                continue;
+            }
+
+            if ($field->isFile()) {
+                $components[] = TextEntry::make($name)
+                    ->label($field->label)
+                    ->state(fn (FormResponse $record): string => $this->fileLabel($record->field($field->name)))
+                    ->url(function (FormResponse $record) use ($definition, $field): ?string {
+                        if (! $this->hasStoredFile($record->field($field->name))) {
+                            return null;
+                        }
+
+                        return route('minoru.forms.responses.files.download', [
+                            'form' => $definition->name(),
+                            'response' => $record,
+                            'field' => $field->name,
+                        ]);
+                    })
+                    ->openUrlInNewTab();
+
+                continue;
+            }
+
+            $components[] = TextInput::make($name)
+                ->label($field->label)
+                ->formatStateUsing(fn ($state): string => $this->displayValue($field, $state));
+        }
+
+        return $schema->components($components);
+    }
+
+    protected function displayValue(?SchemaField $field, mixed $state): string
+    {
+        if ($state === null || $state === '') {
+            return '—';
+        }
+
+        if (is_bool($state)) {
+            return $state ? 'Yes' : 'No';
+        }
+
+        if ($field?->isFile()) {
+            return $this->fileLabel($state);
+        }
+
+        if (is_array($state) && isset($state['original_name'])) {
+            return (string) $state['original_name'];
+        }
+
+        if ($field?->options && is_scalar($state)) {
+            return $field->options[(string) $state] ?? (string) $state;
+        }
+
+        if (is_scalar($state)) {
+            return (string) $state;
+        }
+
+        return json_encode($state) ?: '—';
+    }
+
+    protected function fileLabel(mixed $state): string
+    {
+        if (is_array($state) && isset($state['original_name'])) {
+            return (string) $state['original_name'];
+        }
+
+        if (is_array($state) && array_is_list($state)) {
+            $names = [];
+
+            foreach ($state as $file) {
+                if (is_array($file) && isset($file['original_name'])) {
+                    $names[] = (string) $file['original_name'];
+                }
+            }
+
+            return $names === [] ? '—' : implode(', ', $names);
+        }
+
+        return '—';
+    }
+
+    protected function hasStoredFile(mixed $state): bool
+    {
+        if (is_array($state) && isset($state['disk'], $state['path'])) {
+            return true;
+        }
+
+        if (! is_array($state) || ! array_is_list($state)) {
+            return false;
+        }
+
+        foreach ($state as $file) {
+            if (is_array($file) && isset($file['disk'], $file['path'])) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }
