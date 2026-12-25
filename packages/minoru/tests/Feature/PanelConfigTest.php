@@ -19,6 +19,13 @@ it('can switch the panel to application authentication', function () {
 
 it('redirects guests to the filament login and shows forms to panel users', function () {
     $this->get('/minoru')->assertRedirect('/minoru/login');
+    $this->get('/minoru/forms')->assertRedirect('/minoru/login');
+
+    $login = $this->get('/minoru/login');
+    $login->assertOk();
+    expect($login->headers->getCookies())->not->toBeEmpty()
+        ->and($login->getContent())->toContain('csrf-token')
+        ->and($login->getContent())->not->toContain('name="csrf-token" content=""');
 
     $user = User::query()->create([
         'name' => 'Editor',

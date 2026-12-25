@@ -12,7 +12,7 @@ Route::get('/contact', [StudioController::class, 'contact'])->name('contact');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/client', [StudioController::class, 'client'])->name('client');
-    Route::inertia('dashboard', 'dashboard')->name('dashboard');
+    Route::redirect('dashboard', '/client')->name('dashboard');
 });
 
 require __DIR__.'/settings.php';
