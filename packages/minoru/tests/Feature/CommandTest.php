@@ -23,7 +23,13 @@ it('generates typed hooks for discovered forms', function () {
         ->toContain(', true)')
         ->toContain('clearErrors: form.clearErrors')
         ->and(File::get($output.'/runtime.ts'))
-        ->toContain('options.clearErrors?.()');
+        ->toContain('options.clearErrors?.()')
+        ->and(File::get($output.'/hooks/useMinoruSetting.ts'))
+        ->toContain('export function useMinoruSetting')
+        ->toContain("'site-name'")
+        ->toContain("'public-tagline'")
+        ->and(File::get($output.'/index.ts'))
+        ->toContain('useMinoruSetting');
 
     File::deleteDirectory($output);
 });

@@ -7,15 +7,16 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Minoru\Laravel\Forms\FormRegistry;
 use Minoru\Laravel\Forms\SchemaField;
+use Minoru\Laravel\Settings\SettingRegistry;
 use Minoru\Laravel\Support\ArticleScaffolder;
 
 class GenerateCommand extends Command
 {
     protected $signature = 'minoru:generate';
 
-    protected $description = 'Generate TypeScript form types and the Minoru form hook';
+    protected $description = 'Generate TypeScript form types, the form hook, and the setting hook';
 
-    public function handle(FormRegistry $registry, ArticleScaffolder $articles): int
+    public function handle(FormRegistry $registry, SettingRegistry $settings, ArticleScaffolder $articles): int
     {
         $output = config('minoru.frontend.output', resource_path('js/minoru'));
         File::ensureDirectoryExists($output.'/forms');
@@ -36,6 +37,9 @@ class GenerateCommand extends Command
 
         File::put($output.'/hooks/useMinoruForm.ts', $this->formHook($registry));
         $this->line('Generated useMinoruForm');
+
+        File::put($output.'/hooks/useMinoruSetting.ts', $this->settingHook($settings));
+        $this->line('Generated useMinoruSetting');
 
         if ($articles->frontendExists()) {
             $articles->scaffoldFrontend(overwriteHelpers: true);
@@ -356,9 +360,65 @@ export function useMinoruForm<Name extends MinoruFormName>(name: Name, initial: 
 TS;
     }
 
+    protected function settingHook(SettingRegistry $settings): string
+    {
+        $slugs = array_keys($settings->definitions());
+        $union = $slugs === [] ? 'string' : implode(' | ', array_map(fn (string $slug): string => "'{$slug}'", $slugs));
+        $prefix = trim((string) config('minoru.settings.route_prefix', 'minoru/settings'), '/');
+
+        return <<<TS
+import { useEffect, useState } from 'react'
+
+export type MinoruSetting = {
+  slug: string
+  name: string
+  type: string
+  description: string
+  value: unknown
+}
+
+export function useMinoruSetting(slug: {$union}, initial?: MinoruSetting | null) {
+  const [setting, setSetting] = useState<MinoruSetting | null>(initial ?? null)
+  const [missing, setMissing] = useState(false)
+
+  useEffect(() => {
+    if (initial) {
+      return
+    }
+
+    let cancelled = false
+
+    fetch(`/{$prefix}/\${slug}`, { headers: { Accept: 'application/json' }, credentials: 'same-origin' })
+      .then(async (response) => {
+        if (!response.ok) {
+          if (!cancelled) {
+            setMissing(true)
+            setSetting(null)
+          }
+          return
+        }
+
+        const payload = await response.json() as MinoruSetting
+        if (!cancelled) {
+          setSetting(payload)
+          setMissing(false)
+        }
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [slug, initial])
+
+  return { setting, missing }
+}
+
+TS;
+    }
+
     protected function index(FormRegistry $registry, bool $articles = false): string
     {
-        $lines = ["export * from './runtime'", "export { useMinoruForm } from './hooks/useMinoruForm'", "export type { MinoruFormData, MinoruFormErrors, MinoruFormName } from './hooks/useMinoruForm'"];
+        $lines = ["export * from './runtime'", "export { useMinoruForm } from './hooks/useMinoruForm'", "export { useMinoruSetting } from './hooks/useMinoruSetting'", "export type { MinoruFormData, MinoruFormErrors, MinoruFormName } from './hooks/useMinoruForm'", "export type { MinoruSetting } from './hooks/useMinoruSetting'"];
 
         foreach ($registry->definitions() as $definition) {
             $slug = $definition->name();

@@ -1,9 +1,14 @@
 <?php
 
+use Filament\Actions\Testing\TestAction;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 use Livewire\Livewire;
 use Minoru\Laravel\Ai\ArticleSeoAgent;
+use Minoru\Laravel\Articles\ArticleTypeRegistry;
+use Minoru\Laravel\Filament\Resources\Articles\Pages\CreateArticle;
 use Minoru\Laravel\Filament\Resources\Articles\Pages\EditArticle;
+use Minoru\Laravel\Filament\Resources\Articles\Pages\ListArticles;
 use Minoru\Laravel\Models\Article;
 use Minoru\Laravel\Models\ArticleTag;
 use Minoru\Laravel\Models\ArticleType;
@@ -14,10 +19,9 @@ use Minoru\Laravel\Tests\Fixtures\User;
 
 function articleType(string $name = 'Journal'): ArticleType
 {
-    return ArticleType::query()->create([
-        'name' => $name,
-        'slug' => '',
-    ]);
+    app(ArticleTypeRegistry::class)->sync();
+
+    return ArticleType::query()->where('slug', Str::slug($name))->firstOrFail();
 }
 
 function publishedArticle(ArticleType $type, array $overrides = []): Article
@@ -38,11 +42,10 @@ it('generates a slug on the first save and keeps it after a later name change', 
 
     $type->update(['name' => 'Journal renamed']);
 
-    expect($type->fresh()->slug)->toBe('journal');
+    app(ArticleTypeRegistry::class)->sync();
 
-    $type->update(['slug' => 'studio-journal']);
-
-    expect($type->fresh()->slug)->toBe('studio-journal');
+    expect($type->fresh()->slug)->toBe('journal')
+        ->and($type->fresh()->name)->toBe('Journal');
 });
 
 it('extracts plain text from article html', function () {
@@ -160,6 +163,209 @@ it('renders a rich editor document as HTML', function () {
     ]))->toBe('<p>Hello</p>');
 });
 
+it('publishes and unpublishes from the article form and table', function () {
+    config(['minoru.articles.public_path' => '/blog/{slug}']);
+
+    $editor = User::query()->create([
+        'name' => 'Editor',
+        'email' => 'editor@example.test',
+        'password' => 'password',
+        'panel' => true,
+    ]);
+
+    $this->actingAs($editor);
+
+    $article = publishedArticle(articleType(), [
+        'published_at' => null,
+        'name' => 'Draft note',
+    ]);
+
+    Livewire::test(EditArticle::class, ['record' => $article->getRouteKey()])
+        ->assertSee('Publish')
+        ->callAction(TestAction::make('publish')->schemaComponent('form-actions', 'content'));
+
+    expect($article->fresh()->published_at)->not->toBeNull();
+
+    Livewire::test(EditArticle::class, ['record' => $article->getRouteKey()])
+        ->assertSee('Unpublish')
+        ->assertSee('Open article')
+        ->callAction(TestAction::make('publish')->schemaComponent('form-actions', 'content'));
+
+    expect($article->fresh()->published_at)->toBeNull();
+
+    Livewire::test(ListArticles::class)
+        ->callTableAction('publish', $article);
+
+    expect($article->fresh()->published_at)->not->toBeNull();
+
+    Livewire::test(ListArticles::class)
+        ->assertTableActionVisible('openArticle', $article)
+        ->callTableAction('publish', $article);
+
+    expect($article->fresh()->published_at)->toBeNull();
+
+    Livewire::test(ListArticles::class)
+        ->assertTableActionHidden('openArticle', $article->fresh());
+});
+
+it('asks for confirmation before changing an article slug', function () {
+    $editor = User::query()->create([
+        'name' => 'Editor',
+        'email' => 'editor@example.test',
+        'password' => 'password',
+        'panel' => true,
+    ]);
+
+    $this->actingAs($editor);
+
+    $article = publishedArticle(articleType(), [
+        'name' => 'Slug note',
+        'slug' => 'slug-note',
+    ]);
+
+    Livewire::test(EditArticle::class, ['record' => $article->getRouteKey()])
+        ->fillForm(['name' => 'Slug note renamed'])
+        ->call('save')
+        ->assertHasNoFormErrors()
+        ->assertActionNotMounted('confirmSlugChange');
+
+    expect($article->fresh()->slug)->toBe('slug-note')
+        ->and($article->fresh()->name)->toBe('Slug note renamed');
+
+    Livewire::test(EditArticle::class, ['record' => $article->getRouteKey()])
+        ->fillForm(['slug' => 'renamed-slug'])
+        ->assertSee('Changing the slug changes the public article address.')
+        ->call('save')
+        ->assertActionMounted('confirmSlugChange');
+
+    expect($article->fresh()->slug)->toBe('slug-note');
+
+    Livewire::test(EditArticle::class, ['record' => $article->getRouteKey()])
+        ->fillForm(['slug' => 'renamed-slug'])
+        ->call('save')
+        ->callMountedAction()
+        ->assertHasNoFormErrors();
+
+    expect($article->fresh()->slug)->toBe('renamed-slug');
+});
+
+it('collapses the SEO section on a new article and fills it on save', function () {
+    config([
+        'minoru.articles.seo.enabled' => true,
+        'minoru.articles.seo.provider' => 'openai',
+        'minoru.articles.seo.model' => 'gpt-test',
+    ]);
+
+    ArticleSeoAgent::fake([
+        [
+            'title' => 'Generated title',
+            'description' => 'Generated description',
+            'keywords' => 'generated, keywords',
+        ],
+    ]);
+
+    $editor = User::query()->create([
+        'name' => 'Editor',
+        'email' => 'editor@example.test',
+        'password' => 'password',
+        'panel' => true,
+    ]);
+
+    $this->actingAs($editor)
+        ->get('/client/articles/create')
+        ->assertOk()
+        ->assertSee('SEO will be populated by AI when the article is saved.');
+
+    Livewire::test(CreateArticle::class)
+        ->fillForm([
+            'name' => 'Generated seo note',
+            'article_type_id' => articleType()->id,
+            'content' => '<p>Draft copy.</p>',
+        ])
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    expect(Article::query()->where('slug', 'generated-seo-note')->value('seo'))->toMatchArray([
+        'title' => 'Generated title',
+        'description' => 'Generated description',
+        'keywords' => 'generated, keywords',
+    ]);
+
+    $article = publishedArticle(articleType(), ['name' => 'Existing note']);
+
+    $this->actingAs($editor)
+        ->get('/client/articles/'.$article->getRouteKey().'/edit')
+        ->assertOk()
+        ->assertDontSee('SEO will be populated by AI when the article is saved.');
+});
+
+it('creates an article with a manual slug without asking for confirmation', function () {
+    $editor = User::query()->create([
+        'name' => 'Editor',
+        'email' => 'editor@example.test',
+        'password' => 'password',
+        'panel' => true,
+    ]);
+
+    $this->actingAs($editor);
+
+    $type = articleType();
+
+    Livewire::test(CreateArticle::class)
+        ->fillForm([
+            'name' => 'Manual slug',
+            'slug' => 'manual-slug',
+            'article_type_id' => $type->id,
+            'content' => '<p>Draft copy.</p>',
+        ])
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    expect(Article::query()->where('slug', 'manual-slug')->exists())->toBeTrue();
+});
+
+it('shows the article UUID at the bottom of the edit form', function () {
+    $editor = User::query()->create([
+        'name' => 'Editor',
+        'email' => 'editor@example.test',
+        'password' => 'password',
+        'panel' => true,
+    ]);
+
+    $this->actingAs($editor);
+
+    $article = publishedArticle(articleType());
+
+    expect($article->uuid)->not->toBeEmpty();
+
+    Livewire::test(EditArticle::class, ['record' => $article->getRouteKey()])
+        ->assertSee('UUID '.$article->uuid);
+
+    Livewire::test(CreateArticle::class)
+        ->assertDontSee('UUID ');
+});
+
+it('clears published at from the article form', function () {
+    $editor = User::query()->create([
+        'name' => 'Editor',
+        'email' => 'editor@example.test',
+        'password' => 'password',
+        'panel' => true,
+    ]);
+
+    $this->actingAs($editor);
+
+    $article = publishedArticle(articleType());
+
+    Livewire::test(EditArticle::class, ['record' => $article->getRouteKey()])
+        ->assertFormComponentActionExists('published_at', 'clearPublishedAt')
+        ->callFormComponentAction('published_at', 'clearPublishedAt')
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect($article->fresh()->published_at)->toBeNull();
+});
+
 it('saves article HTML source from the panel editor', function () {
     $editor = User::query()->create([
         'name' => 'Editor',
@@ -188,7 +394,14 @@ it('saves article HTML source from the panel editor', function () {
 
 it('scaffolds article types, articles, and theme files', function () {
     $output = sys_get_temp_dir().'/minoru-articles-'.uniqid();
-    config(['minoru.frontend.output' => $output]);
+    $types = sys_get_temp_dir().'/minoru-article-types-'.uniqid();
+    config([
+        'minoru.frontend.output' => $output,
+        'minoru.articles.types.classes' => [],
+        'minoru.articles.types.discover_in' => $types,
+        'minoru.articles.types.discover_namespace' => 'Minoru\\Laravel\\Tests\\GeneratedTypes',
+    ]);
+    ArticleType::query()->delete();
 
     $this->artisan('minoru:make:article-type', ['name' => 'Journal'])->assertSuccessful();
     $this->artisan('minoru:make:article', ['name' => 'Opening note', '--type' => 'journal', '--theme' => true])->assertSuccessful();

@@ -1,8 +1,8 @@
 # Minoru
 
-Minoru is a Laravel CMS package. It adds a Filament panel, code-defined forms, articles, and generated TypeScript hooks for Inertia.
+Minoru is a Laravel CMS package. It adds a Filament panel, code-defined forms, settings, articles, and generated TypeScript hooks for Inertia.
 
-Current package version: `0.2.2`. Pushing a `v*` tag that matches `packages/minoru/composer.json` publishes a GitHub release with the package archive and deploys the docs site.
+Current package version: `0.3.1`. Pushing a `v*` tag that matches `packages/minoru/composer.json` publishes a GitHub release with the package archive and deploys the docs site.
 
 This repository is a monorepo:
 
@@ -37,7 +37,7 @@ Details: [Install wizard](docs/install.md) and [Getting started](docs/getting-st
 
 ## Panel
 
-The default panel path is `/client`. Form API routes stay under `/minoru/forms`. Article read routes stay under `/minoru/articles`.
+The default panel path is `/client`. Form API routes stay under `/minoru/forms`. Setting read routes stay under `/minoru/settings`. Article read routes stay under `/minoru/articles`. The sidebar groups Forms, Articles, Settings, and System.
 
 Filament login is the default. Set `auth` to `application` to send visitors to the application's own login route. Attach Minoru to an existing panel with `MinoruPlugin::make()`.
 
@@ -64,9 +64,21 @@ Responses are available under `/minoru/forms/{form}`. Create and update accept L
 
 Details: [Forms](docs/forms.md), [Response lifecycle](docs/lifecycle.md), [Email forwarding](docs/mail.md), and [File uploads](docs/files.md).
 
+## Settings
+
+Settings are PHP classes with a name, slug, type, description, default value, and privacy flag. The panel can override the value and privacy. **Reset to default** deletes that override.
+
+```bash
+php artisan minoru:make:setting SiteName
+```
+
+Read a setting in PHP with `MinoruSetting::get('site-name')`. Public settings are available at `GET /minoru/settings` and through `useMinoruSetting(slug)`. Private settings stay on the server.
+
+Details: [Settings](docs/settings.md).
+
 ## Articles
 
-Article types, articles, and tags are panel records. Create them in the panel or with the scaffold commands:
+Article types are PHP classes. Articles and tags are panel records. Create them with the scaffold commands:
 
 ```bash
 php artisan minoru:make:article-type Journal
@@ -79,6 +91,8 @@ An empty slug is generated on the first save. Later name changes leave the slug 
 
 The article form uses a large rich editor with an optional HTML source view. **Generate SEO** asks Laravel AI for a title, description, and keywords when `minoru.articles.seo` is enabled.
 
+The articles list can export and import articles as JSON. Each article has a UUID. Import creates missing UUIDs and leaves existing articles unchanged unless **Overwrite existing articles** is ticked.
+
 Details: [Articles](docs/articles.md).
 
 ## Frontend
@@ -87,7 +101,7 @@ Details: [Articles](docs/articles.md).
 php artisan minoru:generate
 ```
 
-Generation writes strict TypeScript into `resources/js/minoru`, including one `useMinoruForm(slug)` hook for every discovered form. Article components and hooks are scaffolded when the first article type or article is created:
+Generation writes strict TypeScript into `resources/js/minoru`, including one `useMinoruForm(slug)` hook for every discovered form and `useMinoruSetting(slug)` for public settings. Article components and hooks are scaffolded when the first article type or article is created:
 
 ```tsx
 const form = useMinoruForm('studio-contact');
@@ -132,6 +146,7 @@ $form = MinoruForm::findOrFail('studio-contact');
 | Install wizard | [docs/install.md](docs/install.md) |
 | Panel and authentication | [docs/panel.md](docs/panel.md) |
 | Forms | [docs/forms.md](docs/forms.md) |
+| Settings | [docs/settings.md](docs/settings.md) |
 | Response lifecycle | [docs/lifecycle.md](docs/lifecycle.md) |
 | Email forwarding | [docs/mail.md](docs/mail.md) |
 | File uploads | [docs/files.md](docs/files.md) |
