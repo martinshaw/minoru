@@ -147,3 +147,31 @@ it('shows only editable form settings in the panel', function () {
         ->assertDontSee('Can create response')
         ->assertDontSee('Save');
 });
+
+it('uses form titles in the panel breadcrumb and page title', function () {
+    app(FormRegistry::class)->sync();
+
+    $editor = User::query()->where('email', 'editor@northline.studio')->first()
+        ?? User::factory()->create(['is_panel' => true]);
+
+    $contact = $this->actingAs($editor)->get('/minoru/forms/studio-contact');
+    $contact->assertOk()
+        ->assertSee('View Studio contact', false)
+        ->assertDontSee('View studio-contact', false);
+
+    expect(exampleFormPanelBreadcrumb($contact->getContent()))->toBe('Forms Studio contact View');
+
+    $feedback = $this->actingAs($editor)->get('/minoru/forms/client-feedback');
+    $feedback->assertOk()
+        ->assertSee('View Client feedback', false)
+        ->assertDontSee('View client-feedback', false);
+
+    expect(exampleFormPanelBreadcrumb($feedback->getContent()))->toBe('Forms Client feedback View');
+});
+
+function exampleFormPanelBreadcrumb(string $html): string
+{
+    preg_match('/<nav\s+class="fi-breadcrumbs".*?<\/nav>/s', $html, $match);
+
+    return trim(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags($match[0] ?? ''))));
+}
