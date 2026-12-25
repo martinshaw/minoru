@@ -125,23 +125,25 @@ it('keeps the panel behind a session login and sends clients to the feedback pag
     ])->assertCreated();
 });
 
-it('shows only editable form settings in the panel', function () {
+it('shows only editable form settings without the section preamble', function () {
     app(FormRegistry::class)->sync();
 
     $editor = User::factory()->create(['is_panel' => true]);
 
     $this->actingAs($editor)
-        ->get('/minoru/forms/studio-contact')
+        ->get('/client/forms/studio-contact')
         ->assertOk()
         ->assertSee('Title')
         ->assertSee('Description')
         ->assertDontSee('Can create response')
         ->assertDontSee('Auth guards')
         ->assertDontSee('Response table columns')
+        ->assertDontSee('Form definition')
+        ->assertDontSee('These values come from the form class. Editable fields can be changed here.')
         ->assertSee('Save');
 
     $this->actingAs($editor)
-        ->get('/minoru/forms/client-feedback')
+        ->get('/client/forms/client-feedback')
         ->assertOk()
         ->assertDontSee('Form definition')
         ->assertDontSee('Can create response')
@@ -154,14 +156,14 @@ it('uses form titles in the panel breadcrumb and page title', function () {
     $editor = User::query()->where('email', 'editor@northline.studio')->first()
         ?? User::factory()->create(['is_panel' => true]);
 
-    $contact = $this->actingAs($editor)->get('/minoru/forms/studio-contact');
+    $contact = $this->actingAs($editor)->get('/client/forms/studio-contact');
     $contact->assertOk()
         ->assertSee('View Studio contact', false)
         ->assertDontSee('View studio-contact', false);
 
     expect(exampleFormPanelBreadcrumb($contact->getContent()))->toBe('Forms Studio contact View');
 
-    $feedback = $this->actingAs($editor)->get('/minoru/forms/client-feedback');
+    $feedback = $this->actingAs($editor)->get('/client/forms/client-feedback');
     $feedback->assertOk()
         ->assertSee('View Client feedback', false)
         ->assertDontSee('View client-feedback', false);

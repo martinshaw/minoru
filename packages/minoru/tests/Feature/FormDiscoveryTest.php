@@ -29,7 +29,7 @@ it('infers defaults from the form class', function () {
         ->and($definition->authGuards())->toBe([]);
 });
 
-it('hides form settings that are not editable in the panel', function () {
+it('hides form settings that are not editable and omits the section preamble', function () {
     $user = User::query()->create([
         'name' => 'Editor',
         'email' => 'editor@example.test',
@@ -43,6 +43,8 @@ it('hides form settings that are not editable in the panel', function () {
         ->assertDontSee('Can create response')
         ->assertDontSee('Auth guards')
         ->assertDontSee('Response table columns')
+        ->assertDontSee('Form definition')
+        ->assertDontSee('These values come from the form class. Editable fields can be changed here.')
         ->assertSee('Save');
 
     $career = $this->actingAs($user)->get('/minoru/forms/career-application');

@@ -83,8 +83,7 @@ class ViewForm extends ViewRecord
         return $schema
             ->statePath('settings')
             ->components($components === [] ? [] : [
-                Section::make('Form definition')
-                    ->description('These values can be changed here.')
+                Section::make()
                     ->components($components),
             ]);
     }
