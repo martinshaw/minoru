@@ -1,31 +1,32 @@
 /* App-level article theme. Edit freely; Minoru will not overwrite this file. */
-.minoru-article-set-item h2 {
+.minoru-article-set__title {
   font-family: var(--font-serif);
   font-size: 1.5rem;
   line-height: 1.25;
 }
 
-.minoru-article-set-item h2 a:hover {
+.minoru-article-set__link:hover {
   text-decoration: underline;
 }
 
-.minoru-article-set-item p {
+.minoru-article-set__description,
+.minoru-article-set__tags {
   margin-top: 0.4rem;
   color: color-mix(in srgb, #1c1915 78%, transparent);
 }
 
-.minoru-article-meta h1 {
+.minoru-article__title {
   font-family: var(--font-serif);
   font-size: 2.75rem;
   line-height: 1.15;
 }
 
-.minoru-article-author,
-.minoru-article-meta time {
+.minoru-article__author,
+.minoru-article__published {
   color: color-mix(in srgb, #1c1915 72%, transparent);
 }
 
-.minoru-article-tags {
+.minoru-article__tags {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
@@ -34,10 +35,10 @@
   list-style: none;
 }
 
-.minoru-article-tags li {
+.minoru-article__tag {
   font-size: 0.85rem;
 }
 
-.minoru-article-tags a:hover {
+.minoru-article__tag-link:hover {
   text-decoration: underline;
 }
