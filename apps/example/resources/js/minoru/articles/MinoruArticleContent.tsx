@@ -16,7 +16,7 @@ export function MinoruArticleContent({ slug, initial, className }: Props) {
   }
 
   return (
-    <div className={['minoru-article-content', className].filter(Boolean).join(' ')}>
+    <div className={['minoru-article__content', className].filter(Boolean).join(' ')}>
       <MinoruArticleStyles styles={content.styles} />
       <div dangerouslySetInnerHTML={{ __html: content.html }} />
     </div>

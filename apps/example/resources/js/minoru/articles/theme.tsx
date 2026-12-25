@@ -11,7 +11,7 @@ export function MinoruArticleStyles({ styles }: { styles: string[] }) {
 }
 
 export function articleThemeClass(article: { slug: string; type: { slug: string } | null }): string {
-  return ['minoru-article', article.type ? `minoru-article-type-${article.type.slug}` : '', `minoru-article-${article.slug}`]
+  return ['minoru-article', article.type ? `minoru-article--type-${article.type.slug}` : '', `minoru-article--${article.slug}`]
     .filter(Boolean)
     .join(' ')
 }

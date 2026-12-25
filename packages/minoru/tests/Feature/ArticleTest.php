@@ -443,7 +443,10 @@ it('scaffolds article types, articles, and theme files', function () {
         ->and(File::get($output.'/articles/types.ts'))->toContain('export type MinoruArticle')
         ->and(File::exists($output.'/themes/articles.css'))->toBeTrue()
         ->and(File::exists($output.'/themes/journal.css'))->toBeTrue()
+        ->and(File::get($output.'/themes/journal.css'))->toContain('.minoru-article--type-journal')
         ->and(File::exists($output.'/themes/journal/opening-note.css'))->toBeTrue()
+        ->and(File::get($output.'/themes/journal/opening-note.css'))->toContain('.minoru-article--opening-note')
+        ->and(File::get($output.'/themes/base.css'))->toContain('.minoru-article__content')
         ->and(ArticleTag::query()->where('slug', 'process')->exists())->toBeTrue();
 
     File::put($output.'/themes/articles.css', '/* edited */');

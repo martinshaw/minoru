@@ -111,6 +111,8 @@ Article content applies CSS in this order, later rules overriding earlier ones:
 3. Type theming file
 4. Article theming file, when one was scaffolded
 
+Theme classes use BEM. The article block is `minoru-article`, with elements such as `minoru-article__meta` and `minoru-article__content`. A type theme targets `minoru-article--type-{slug}`. An article theme targets `minoru-article--{slug}`. The set block is `minoru-article-set`, with elements such as `minoru-article-set__item` and `minoru-article-set__title`. Stored article HTML has no classes, so the base stylesheet styles tags inside `minoru-article__content`.
+
 ## Public API
 
 Read routes live under `/minoru/articles`:
