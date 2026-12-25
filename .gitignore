@@ -14,3 +14,4 @@
 /pages/src/doc-source/
 *.sqlite
 .DS_Store
+/PROMPT.md

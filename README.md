@@ -40,5 +40,3 @@ Client: `client@northline.studio` / `password`
 npm install --prefix pages
 npm run docs:build
 ```
-
-The original request is in [PROMPT.md](PROMPT.md).
