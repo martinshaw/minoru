@@ -2,6 +2,7 @@
 
 use Illuminate\Foundation\Http\Middleware\HandlePrecognitiveRequests;
 use Illuminate\Support\Facades\Route;
+use Minoru\Laravel\Http\Controllers\ArticleController;
 use Minoru\Laravel\Http\Controllers\FormController;
 use Minoru\Laravel\Http\Controllers\FormFileController;
 use Minoru\Laravel\Http\Controllers\FormResponseController;
@@ -27,4 +28,13 @@ Route::prefix(config('minoru.forms.route_prefix', 'minoru/forms'))
 
         Route::get('/{form}/responses/{response}/files/{field}', [FormFileController::class, 'download'])
             ->name('minoru.forms.responses.files.download');
+    });
+
+Route::prefix(config('minoru.articles.route_prefix', 'minoru/articles'))
+    ->middleware(['web'])
+    ->group(function () {
+        Route::get('/', [ArticleController::class, 'index'])->name('minoru.articles.index');
+        Route::get('/{slug}/meta', [ArticleController::class, 'meta'])->name('minoru.articles.meta');
+        Route::get('/{slug}/content', [ArticleController::class, 'content'])->name('minoru.articles.content');
+        Route::get('/{slug}', [ArticleController::class, 'show'])->name('minoru.articles.show');
     });

@@ -7,15 +7,17 @@ php artisan minoru:generate
 Generation writes strict TypeScript into `resources/js/minoru`:
 
 - `forms/studio-contact.ts` data, stored, and error types
-- `hooks/useStudioContactForm.ts` a hook around Inertia `useForm`
+- `hooks/useMinoruForm.ts` one hook around Inertia `useForm`
 
 ```tsx
-const form = useStudioContactForm();
+const form = useMinoruForm('studio-contact');
 
 await form.validate();
 await form.create();
 ```
 
-The hook exposes typed `data` and `errors`, precognitive validation, create, update, delete, and an optional idempotency key. File forms submit `FormData`.
+The slug selects the typed `data` and `errors` for that form. The hook exposes precognitive validation, create, update, delete, and an optional idempotency key. File forms submit `FormData`.
+
+Article components and hooks are scaffolded when the first article type or article is created. See [Articles](articles.md).
 
 Re-run generation after changing a form class.

@@ -1,10 +1,10 @@
 import { Head } from '@inertiajs/react';
 import { FormEvent, useState } from 'react';
 import StudioLayout from '@/layouts/studio-layout';
-import { useCareerApplicationForm } from '@/minoru';
+import { useMinoruForm } from '@/minoru';
 
 export default function Careers() {
-    const form = useCareerApplicationForm();
+    const form = useMinoruForm('career-application');
     const [sent, setSent] = useState(false);
 
     async function submit(event: FormEvent) {

@@ -9,14 +9,18 @@ it('generates typed hooks for discovered forms', function () {
 
     $this->artisan('minoru:generate')->assertSuccessful();
 
-    expect(File::get($output.'/hooks/useContactForm.ts'))
-        ->toContain('export function useContactForm')
+    expect(File::exists($output.'/hooks/useContactForm.ts'))->toBeFalse()
+        ->and(File::get($output.'/hooks/useMinoruForm.ts'))
+        ->toContain('export function useMinoruForm')
+        ->toContain("'contact': ContactData")
+        ->toContain("export function useMinoruForm(name: 'contact'")
         ->toContain("from '@inertiajs/react'")
         ->and(File::get($output.'/forms/career-application.ts'))
         ->toContain('resume: File | null')
         ->toContain('MinoruStoredFile')
-        ->and(File::get($output.'/hooks/useCareerApplicationForm.ts'))
-        ->toContain('hasFiles: true')
+        ->and(File::get($output.'/hooks/useMinoruForm.ts'))
+        ->toContain("bindForm('career-application'")
+        ->toContain(', true)')
         ->toContain('clearErrors: form.clearErrors')
         ->and(File::get($output.'/runtime.ts'))
         ->toContain('options.clearErrors?.()');

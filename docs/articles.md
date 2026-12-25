@@ -1,0 +1,75 @@
+# Articles
+
+Articles are database records managed in the Filament panel. Article types, articles, and tags are created with scaffold commands or in the panel.
+
+## Scaffold
+
+```bash
+php artisan minoru:make:article-type Journal
+php artisan minoru:make:article "Opening note" --type=journal
+php artisan minoru:make:article "Themed note" --type=journal --theme
+php artisan minoru:make:article-tag Process
+```
+
+The first article type or article scaffolds the React article components, hooks, and the app theming file into `resources/js/minoru`. A type always gets a theming file under its slug. An article gets a theming file only when `--theme` is set. `minoru:generate` refreshes the generated components and hooks and leaves hand-edited theming files alone.
+
+## Slugs and drafts
+
+On the first save, an empty slug is generated from the name. Later name changes leave the slug alone. Editing the slug field updates it.
+
+`published_at` defaults to null. A null value is a draft. Public lists and search omit drafts, and a public show request returns 404. Any set datetime publishes the article.
+
+Each save stores a plain-text copy of the HTML for search and SEO. The panel does not show that text.
+
+## Editor
+
+The article form uses a large rich editor. **Edit HTML source** swaps the editor for the HTML. SEO fields are editable. **Generate SEO** asks Laravel AI for a title, description, and keywords from the article name and stored text.
+
+Configure generation in `config/minoru.php`:
+
+```php
+'articles' => [
+    'seo' => [
+        'enabled' => true,
+        'provider' => 'openai',
+        'model' => 'gpt-4.1-mini',
+    ],
+],
+```
+
+Provider credentials stay in the application's Laravel AI config. If generation is disabled or the provider is unset, the action reports that and does not call a model.
+
+The article theming path stays hidden until a theming file has been generated.
+
+## Theme order
+
+Article content applies CSS in this order, later rules overriding earlier ones:
+
+1. Package base stylesheet
+2. App theming file
+3. Type theming file
+4. Article theming file, when one was scaffolded
+
+## Public API
+
+Read routes live under `/minoru/articles`:
+
+- `GET /minoru/articles` returns published article metadata. Query filters are `search`, `type`, `type_in`, `type_except`, `tag`, `tag_in`, `tag_except`, and `limit`.
+- `GET /minoru/articles/{slug}` returns the full published article
+- `GET /minoru/articles/{slug}/meta` returns everything except content
+- `GET /minoru/articles/{slug}/content` returns HTML, text, and the resolved theme CSS
+
+Search matches the name and the stored text.
+
+## Components and hooks
+
+```tsx
+<MinoruArticleSet type="journal" limit={6} initial={articles} />
+<MinoruArticleMeta slug="opening-note" initial={meta} />
+<MinoruArticleContent slug="opening-note" initial={content} />
+<MinoruArticle slug="opening-note" initial={article} />
+```
+
+Hooks are `useMinoruArticleSet`, `useMinoruArticle`, `useMinoruArticleMeta`, and `useMinoruArticleContent`. Pass server-loaded JSON as initial data so the first render, including SSR, does not need `window`. Hooks fetch only when initial data is absent.
+
+The example journal passes article payloads from its controllers and enables Inertia SSR. Import `themes/base.css` and `themes/articles.css` in the app stylesheet so article lists pick up the base layout. Article pages also inject the resolved theme CSS from the content payload.

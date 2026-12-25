@@ -1,10 +1,10 @@
 import { Head } from '@inertiajs/react';
 import { FormEvent, useState } from 'react';
 import StudioLayout from '@/layouts/studio-layout';
-import { useProjectBriefForm } from '@/minoru';
+import { useMinoruForm } from '@/minoru';
 
 export default function Services() {
-    const form = useProjectBriefForm();
+    const form = useMinoruForm('project-brief');
     const [sent, setSent] = useState(false);
 
     async function submit(event: FormEvent) {

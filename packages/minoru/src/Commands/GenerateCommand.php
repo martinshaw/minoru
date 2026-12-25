@@ -7,29 +7,42 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Minoru\Laravel\Forms\FormRegistry;
 use Minoru\Laravel\Forms\SchemaField;
+use Minoru\Laravel\Support\ArticleScaffolder;
 
 class GenerateCommand extends Command
 {
     protected $signature = 'minoru:generate';
 
-    protected $description = 'Generate TypeScript form types and Inertia hooks';
+    protected $description = 'Generate TypeScript form types and the Minoru form hook';
 
-    public function handle(FormRegistry $registry): int
+    public function handle(FormRegistry $registry, ArticleScaffolder $articles): int
     {
         $output = config('minoru.frontend.output', resource_path('js/minoru'));
         File::ensureDirectoryExists($output.'/forms');
         File::ensureDirectoryExists($output.'/hooks');
         File::put($output.'/runtime.ts', $this->runtime());
 
-        foreach ($registry->definitions() as $definition) {
-            $slug = $definition->name();
-            $hook = 'use'.Str::studly(str_replace('-', ' ', $slug)).'Form';
-            File::put($output.'/forms/'.$slug.'.ts', $this->formModule($definition->name(), $definition->fields(), $definition->hasFileFields()));
-            File::put($output.'/hooks/'.$hook.'.ts', $this->hookModule($slug, $hook, $definition->fields(), $definition->hasFileFields()));
-            $this->line("Generated {$hook}");
+        foreach (File::glob($output.'/hooks/use*Form.ts') ?: [] as $hookFile) {
+            if (basename($hookFile) !== 'useMinoruForm.ts') {
+                File::delete($hookFile);
+            }
         }
 
-        File::put($output.'/index.ts', $this->index($registry));
+        foreach ($registry->definitions() as $definition) {
+            $slug = $definition->name();
+            File::put($output.'/forms/'.$slug.'.ts', $this->formModule($definition->name(), $definition->fields(), $definition->hasFileFields()));
+            $this->line("Generated {$slug}");
+        }
+
+        File::put($output.'/hooks/useMinoruForm.ts', $this->formHook($registry));
+        $this->line('Generated useMinoruForm');
+
+        if ($articles->frontendExists()) {
+            $articles->scaffoldFrontend(overwriteHelpers: true);
+            $this->line('Refreshed article frontend helpers');
+        }
+
+        File::put($output.'/index.ts', $this->index($registry, $articles->frontendExists()));
 
         return self::SUCCESS;
     }
@@ -239,15 +252,121 @@ export async function minoruRequest(
 TS;
     }
 
-    protected function index(FormRegistry $registry): string
+    protected function formHook(FormRegistry $registry): string
     {
-        $lines = ["export * from './runtime'"];
+        $imports = ["import { useForm } from '@inertiajs/react'", "import { minoruRequest } from '../runtime'"];
+        $dataMap = [];
+        $errorMap = [];
+        $overloads = [];
+        $branches = [];
 
         foreach ($registry->definitions() as $definition) {
             $slug = $definition->name();
-            $hook = 'use'.Str::studly(str_replace('-', ' ', $slug)).'Form';
+            $type = $this->typeName($slug);
+            $imports[] = "import type { {$type}Data, {$type}Errors } from '../forms/{$slug}'";
+            $dataMap[] = "  '{$slug}': {$type}Data";
+            $errorMap[] = "  '{$slug}': {$type}Errors";
+            $overloads[] = "export function useMinoruForm(name: '{$slug}', initial?: Partial<{$type}Data>): MinoruFormHook<{$type}Data, {$type}Errors>";
+            $fields = [];
+            foreach ($definition->fields() as $field) {
+                $fields[] = "      {$field->name}: {$this->defaultValue($field)},";
+            }
+            $branches[] = "  if (name === '{$slug}') {\n    return bindForm('{$slug}', useForm<{$type}Data>({\n".implode("\n", $fields)."\n      ...(initial as Partial<{$type}Data>),\n    }), ".$this->bool($definition->hasFileFields()).") as unknown as MinoruFormHook<MinoruFormData[Name], MinoruFormErrors[Name]>\n  }";
+        }
+
+        $importBlock = implode("\n", $imports);
+        $dataBlock = $dataMap === [] ? '  [slug: string]: Record<string, never>' : implode("\n", $dataMap);
+        $errorBlock = $errorMap === [] ? '  [slug: string]: Record<string, never>' : implode("\n", $errorMap);
+        $overloadBlock = implode("\n", $overloads);
+        $branchBlock = implode("\n\n", $branches);
+
+        return <<<TS
+{$importBlock}
+
+export type MinoruFormData = {
+{$dataBlock}
+}
+
+export type MinoruFormErrors = {
+{$errorBlock}
+}
+
+export type MinoruFormName = keyof MinoruFormData
+
+type MinoruFormHook<Data, Errors> = {
+  data: Data
+  errors: Errors
+  setData: {
+    (key: keyof Data & string, value: Data[keyof Data]): void
+    (data: Partial<Data>): void
+  }
+  reset: () => void
+  clearErrors: () => void
+  setError: (field: string, message: string) => void
+  create: (idempotencyKey?: string) => ReturnType<typeof minoruRequest>
+  update: (id: number) => ReturnType<typeof minoruRequest>
+  destroy: (id: number) => ReturnType<typeof minoruRequest>
+  validate: () => ReturnType<typeof minoruRequest>
+}
+
+function bindForm<Data>(name: string, form: { data: Data, errors: unknown, setData: unknown, reset: () => void, clearErrors: () => void, setError: (field: string, message: string) => void }, files: boolean): MinoruFormHook<Data, Partial<Record<keyof Data & string, string>>> {
+  return {
+    data: form.data,
+    errors: form.errors as Partial<Record<keyof Data & string, string>>,
+    setData: form.setData as MinoruFormHook<Data, unknown>['setData'],
+    reset: form.reset,
+    clearErrors: form.clearErrors,
+    setError: form.setError,
+    create: (idempotencyKey?: string) =>
+      minoruRequest('post', `/minoru/forms/\${name}/responses`, form.data as Record<string, unknown>, {
+        hasFiles: files,
+        idempotencyKey,
+        setError: form.setError,
+        clearErrors: form.clearErrors,
+      }),
+    update: (id: number) =>
+      minoruRequest('patch', `/minoru/forms/\${name}/responses/\${id}`, form.data as Record<string, unknown>, {
+        hasFiles: files,
+        setError: form.setError,
+        clearErrors: form.clearErrors,
+      }),
+    destroy: (id: number) =>
+      minoruRequest('delete', `/minoru/forms/\${name}/responses/\${id}`, {}, {
+        hasFiles: false,
+        clearErrors: form.clearErrors,
+      }),
+    validate: () =>
+      minoruRequest('post', `/minoru/forms/\${name}/responses`, form.data as Record<string, unknown>, {
+        hasFiles: files,
+        precognitive: true,
+        setError: form.setError,
+        clearErrors: form.clearErrors,
+      }),
+  }
+}
+
+{$overloadBlock}
+
+export function useMinoruForm<Name extends MinoruFormName>(name: Name, initial: Partial<MinoruFormData[Name]> = {}): MinoruFormHook<MinoruFormData[Name], MinoruFormErrors[Name]> {
+{$branchBlock}
+
+  throw new Error(`Unknown Minoru form: \${name}`)
+}
+
+TS;
+    }
+
+    protected function index(FormRegistry $registry, bool $articles = false): string
+    {
+        $lines = ["export * from './runtime'", "export { useMinoruForm } from './hooks/useMinoruForm'", "export type { MinoruFormData, MinoruFormErrors, MinoruFormName } from './hooks/useMinoruForm'"];
+
+        foreach ($registry->definitions() as $definition) {
+            $slug = $definition->name();
             $lines[] = "export * from './forms/{$slug}'";
-            $lines[] = "export { {$hook} } from './hooks/{$hook}'";
+        }
+
+        if ($articles) {
+            $lines[] = "export * from './articles'";
         }
 
         return implode("\n", $lines)."\n";

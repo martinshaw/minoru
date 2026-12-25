@@ -1,7 +1,9 @@
 import { Head, Link } from '@inertiajs/react';
 import StudioLayout from '@/layouts/studio-layout';
+import { MinoruArticleSet } from '@/minoru';
+import type { MinoruArticleMeta } from '@/minoru/articles/types';
 
-export default function Home() {
+export default function Home({ articles = [] }: { articles?: MinoruArticleMeta[] }) {
     return (
         <StudioLayout>
             <Head title="Northline" />
@@ -17,6 +19,19 @@ export default function Home() {
                     </Link>
                 </div>
             </section>
+            {articles.length > 0 ? (
+                <section className="mx-auto max-w-6xl px-6 pb-20">
+                    <div className="flex items-end justify-between gap-4">
+                        <h2 className="font-serif text-4xl">From the journal</h2>
+                        <Link href="/blog" className="text-sm hover:underline">
+                            All articles
+                        </Link>
+                    </div>
+                    <div className="mt-8">
+                        <MinoruArticleSet initial={articles} hrefFor={(article) => `/blog/${article.slug}`} />
+                    </div>
+                </section>
+            ) : null}
         </StudioLayout>
     );
 }

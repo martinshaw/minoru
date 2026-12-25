@@ -1,8 +1,8 @@
 # Minoru
 
-Minoru is a Laravel CMS package with a Filament panel, code-defined forms, and generated TypeScript hooks.
+Minoru is a Laravel CMS package with a Filament panel, code-defined forms, articles, and generated TypeScript hooks.
 
-Current package version: `0.1.3`. Pushing a `v*` tag that matches `packages/minoru/composer.json` publishes a GitHub release with the package archive.
+Current package version: `0.2.0`. Pushing a `v*` tag that matches `packages/minoru/composer.json` publishes a GitHub release with the package archive.
 
 This repository is a monorepo:
 

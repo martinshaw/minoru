@@ -1,0 +1,39 @@
+/* App-level article theme. Edit freely; Minoru will not overwrite this file. */
+.minoru-article-set-item h2 {
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  line-height: 1.25;
+}
+
+.minoru-article-set-item h2 a:hover {
+  text-decoration: underline;
+}
+
+.minoru-article-set-item p {
+  margin-top: 0.4rem;
+  color: color-mix(in srgb, #1c1915 78%, transparent);
+}
+
+.minoru-article-meta h1 {
+  font-family: var(--font-serif);
+  font-size: 2.75rem;
+  line-height: 1.15;
+}
+
+.minoru-article-author,
+.minoru-article-meta time {
+  color: color-mix(in srgb, #1c1915 72%, transparent);
+}
+
+.minoru-article-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.35rem;
+  padding: 0;
+  list-style: none;
+}
+
+.minoru-article-tags li {
+  font-size: 0.85rem;
+}

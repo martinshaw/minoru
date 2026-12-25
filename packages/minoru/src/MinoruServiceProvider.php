@@ -8,10 +8,17 @@ use Minoru\Laravel\Commands\DiscoverCommand;
 use Minoru\Laravel\Commands\GenerateCommand;
 use Minoru\Laravel\Commands\InfoCommand;
 use Minoru\Laravel\Commands\InstallCommand;
+use Minoru\Laravel\Commands\MakeArticleCommand;
+use Minoru\Laravel\Commands\MakeArticleTagCommand;
+use Minoru\Laravel\Commands\MakeArticleTypeCommand;
 use Minoru\Laravel\Commands\MakeFormCommand;
 use Minoru\Laravel\Forms\FormDiscovery;
 use Minoru\Laravel\Forms\FormRegistry;
 use Minoru\Laravel\Forms\SchemaInspector;
+use Minoru\Laravel\Support\ArticlePresenter;
+use Minoru\Laravel\Support\ArticleQuery;
+use Minoru\Laravel\Support\ArticleScaffolder;
+use Minoru\Laravel\Support\ArticleSeoGenerator;
 use Minoru\Laravel\Support\FormFileStore;
 use Minoru\Laravel\Support\FormMailer;
 use Minoru\Laravel\Support\Lifecycle;
@@ -30,6 +37,10 @@ class MinoruServiceProvider extends ServiceProvider
         $this->app->singleton(FormFileStore::class);
         $this->app->singleton(FormMailer::class);
         $this->app->singleton(ResponseWriter::class);
+        $this->app->singleton(ArticleQuery::class);
+        $this->app->singleton(ArticlePresenter::class);
+        $this->app->singleton(ArticleScaffolder::class);
+        $this->app->singleton(ArticleSeoGenerator::class);
     }
 
     public function boot(): void
@@ -54,6 +65,9 @@ class MinoruServiceProvider extends ServiceProvider
             $this->commands([
                 InstallCommand::class,
                 MakeFormCommand::class,
+                MakeArticleTypeCommand::class,
+                MakeArticleCommand::class,
+                MakeArticleTagCommand::class,
                 GenerateCommand::class,
                 DiscoverCommand::class,
                 InfoCommand::class,

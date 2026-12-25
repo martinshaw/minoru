@@ -10,15 +10,17 @@ It includes five forms:
 - `CareerApplication` with its own from address
 - `ClientFeedback` for signed-in clients
 
+The journal lives at `/blog`. The homepage shows a short article set. An article page shows the article, related articles, and articles that share tags. Search is at `/blog/search`. Seeded articles include one draft, which returns 404 on the public site.
+
 Seeded users:
 
 - `editor@northline.studio` / `password` can sign in at `/client/login` and open `/client`. After signing in on the studio site, editors also get a Panel link in the header.
 - `client@northline.studio` / `password` can use Client login and then open `/feedback`
 
-The studio site is an Inertia app. The Panel link is a normal hyperlink, so the browser loads the Filament panel as a full page.
+The studio site is an Inertia app with an SSR entry. The Panel link is a normal hyperlink, so the browser loads the Filament panel as a full page.
 
-The example panel declaration enables user management and password reset. Editors can open Users in the panel, create accounts, and reset passwords.
+The example panel declaration enables user management and password reset. Editors can open Users, article types, articles, and tags in the panel.
 
 ## Upcoming
 
-Pages and Articles are planned. This release ships Forms, the panel, and the generated frontend hooks.
+Pages are planned. This release ships Forms, Articles, the panel, and the generated frontend hooks.

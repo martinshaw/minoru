@@ -4,6 +4,9 @@ namespace Minoru\Laravel\Filament;
 
 use Filament\Contracts\Plugin;
 use Filament\Panel;
+use Minoru\Laravel\Filament\Resources\Articles\ArticleResource;
+use Minoru\Laravel\Filament\Resources\ArticleTags\ArticleTagResource;
+use Minoru\Laravel\Filament\Resources\ArticleTypes\ArticleTypeResource;
 use Minoru\Laravel\Filament\Resources\Forms\FormResource;
 use Minoru\Laravel\Filament\Resources\Users\UserResource;
 use Minoru\Laravel\Filament\Widgets\FormsOverviewWidget;
@@ -61,6 +64,9 @@ class MinoruPlugin implements Plugin
         $panel
             ->resources([
                 FormResource::class,
+                ArticleTypeResource::class,
+                ArticleResource::class,
+                ArticleTagResource::class,
             ])
             ->widgets([
                 FormsOverviewWidget::class,

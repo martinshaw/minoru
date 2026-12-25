@@ -1,0 +1,216 @@
+<?php
+
+use Illuminate\Support\Facades\File;
+use Livewire\Livewire;
+use Minoru\Laravel\Ai\ArticleSeoAgent;
+use Minoru\Laravel\Filament\Resources\Articles\Pages\EditArticle;
+use Minoru\Laravel\Models\Article;
+use Minoru\Laravel\Models\ArticleTag;
+use Minoru\Laravel\Models\ArticleType;
+use Minoru\Laravel\Support\ArticleHtml;
+use Minoru\Laravel\Support\ArticleSeoGenerator;
+use Minoru\Laravel\Support\ArticleText;
+use Minoru\Laravel\Tests\Fixtures\User;
+
+function articleType(string $name = 'Journal'): ArticleType
+{
+    return ArticleType::query()->create([
+        'name' => $name,
+        'slug' => '',
+    ]);
+}
+
+function publishedArticle(ArticleType $type, array $overrides = []): Article
+{
+    return Article::query()->create(array_merge([
+        'article_type_id' => $type->id,
+        'name' => 'Published note',
+        'slug' => '',
+        'published_at' => now(),
+        'content' => '<p>Harbour Line booking copy.</p>',
+    ], $overrides));
+}
+
+it('generates a slug on the first save and keeps it after a later name change', function () {
+    $type = articleType();
+
+    expect($type->slug)->toBe('journal');
+
+    $type->update(['name' => 'Journal renamed']);
+
+    expect($type->fresh()->slug)->toBe('journal');
+
+    $type->update(['slug' => 'studio-journal']);
+
+    expect($type->fresh()->slug)->toBe('studio-journal');
+});
+
+it('extracts plain text from article html', function () {
+    expect(ArticleText::fromHtml('<p>Hello <strong>studio</strong></p>'))->toBe('Hello studio');
+
+    $article = publishedArticle(articleType(), [
+        'content' => '<p>Quiet <em>mark</em></p>',
+    ]);
+
+    expect($article->content_text)->toBe('Quiet mark');
+});
+
+it('hides drafts from the public article api and search', function () {
+    $type = articleType();
+    publishedArticle($type, ['name' => 'Visible booking', 'content' => '<p>Platform language</p>']);
+    Article::query()->create([
+        'article_type_id' => $type->id,
+        'name' => 'Hidden draft',
+        'published_at' => null,
+        'content' => '<p>Platform language</p>',
+    ]);
+
+    $this->getJson('/minoru/articles?search=Platform')
+        ->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.name', 'Visible booking');
+
+    $this->getJson('/minoru/articles/hidden-draft')->assertNotFound();
+    $this->getJson('/minoru/articles/hidden-draft/meta')->assertNotFound();
+    $this->getJson('/minoru/articles/hidden-draft/content')->assertNotFound();
+    $this->getJson('/minoru/articles/visible-booking')->assertOk()
+        ->assertJsonPath('slug', 'visible-booking')
+        ->assertJsonPath('content.text', 'Platform language');
+});
+
+it('filters published articles by type and tag', function () {
+    $journal = articleType('Journal');
+    $notes = articleType('Studio notes');
+    $process = ArticleTag::query()->create(['name' => 'Process', 'slug' => '']);
+    $brand = ArticleTag::query()->create(['name' => 'Brand', 'slug' => '']);
+
+    $kept = publishedArticle($journal, ['name' => 'Critique']);
+    $kept->tags()->attach($process);
+    publishedArticle($notes, ['name' => 'Identity'])->tags()->attach($brand);
+    publishedArticle($journal, ['name' => 'Other journal']);
+
+    $this->getJson('/minoru/articles?type=journal&tag=process')
+        ->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.slug', 'critique');
+
+    $this->getJson('/minoru/articles?type_except=studio-notes&tag_except=brand')
+        ->assertOk()
+        ->assertJsonCount(2, 'data');
+});
+
+it('includes the author name and omits content from meta', function () {
+    $author = User::query()->create([
+        'name' => 'Northline Editor',
+        'email' => 'editor@example.test',
+        'password' => 'password',
+    ]);
+
+    publishedArticle(articleType(), ['author_id' => $author->id]);
+
+    $this->getJson('/minoru/articles/published-note/meta')
+        ->assertOk()
+        ->assertJsonPath('author.name', 'Northline Editor')
+        ->assertJsonMissingPath('content');
+});
+
+it('generates seo with a fake laravel ai response', function () {
+    config([
+        'minoru.articles.seo.enabled' => true,
+        'minoru.articles.seo.provider' => 'openai',
+        'minoru.articles.seo.model' => 'gpt-test',
+    ]);
+
+    ArticleSeoAgent::fake([
+        [
+            'title' => 'Generated title',
+            'description' => 'Generated description',
+            'keywords' => 'generated, keywords',
+        ],
+    ]);
+
+    $article = publishedArticle(articleType());
+    $seo = app(ArticleSeoGenerator::class)->generate($article);
+
+    expect($seo)->toMatchArray([
+        'title' => 'Generated title',
+        'description' => 'Generated description',
+        'keywords' => 'generated, keywords',
+    ]);
+});
+
+it('refuses seo generation when the provider is unset', function () {
+    config([
+        'minoru.articles.seo.enabled' => true,
+        'minoru.articles.seo.provider' => null,
+    ]);
+
+    $article = publishedArticle(articleType());
+
+    expect(fn () => app(ArticleSeoGenerator::class)->generate($article))
+        ->toThrow(RuntimeException::class, 'provider');
+});
+
+it('renders a rich editor document as HTML', function () {
+    expect(ArticleHtml::toHtml([
+        'type' => 'doc',
+        'content' => [
+            ['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'Hello']]],
+        ],
+    ]))->toBe('<p>Hello</p>');
+});
+
+it('saves article HTML source from the panel editor', function () {
+    $editor = User::query()->create([
+        'name' => 'Editor',
+        'email' => 'editor@example.test',
+        'password' => 'password',
+        'panel' => true,
+    ]);
+
+    $this->actingAs($editor);
+
+    $article = publishedArticle(articleType(), [
+        'content' => '<p>Original copy.</p>',
+    ]);
+
+    Livewire::test(EditArticle::class, ['record' => $article->getRouteKey()])
+        ->fillForm([
+            'html_source' => true,
+            'html' => '<p>Edited source.</p>',
+        ])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect($article->fresh()->content)->toBe('<p>Edited source.</p>')
+        ->and($article->fresh()->content_text)->toBe('Edited source.');
+});
+
+it('scaffolds article types, articles, and theme files', function () {
+    $output = sys_get_temp_dir().'/minoru-articles-'.uniqid();
+    config(['minoru.frontend.output' => $output]);
+
+    $this->artisan('minoru:make:article-type', ['name' => 'Journal'])->assertSuccessful();
+    $this->artisan('minoru:make:article', ['name' => 'Opening note', '--type' => 'journal', '--theme' => true])->assertSuccessful();
+    $this->artisan('minoru:make:article-tag', ['name' => 'Process'])->assertSuccessful();
+
+    $article = Article::query()->where('slug', 'opening-note')->first();
+
+    expect($article)->not->toBeNull()
+        ->and($article->published_at)->toBeNull()
+        ->and(File::exists($output.'/articles/MinoruArticleSet.tsx'))->toBeTrue()
+        ->and(File::exists($output.'/articles/hooks/useMinoruArticle.ts'))->toBeTrue()
+        ->and(File::get($output.'/articles/types.ts'))->toContain('export type MinoruArticle')
+        ->and(File::exists($output.'/themes/articles.css'))->toBeTrue()
+        ->and(File::exists($output.'/themes/journal.css'))->toBeTrue()
+        ->and(File::exists($output.'/themes/journal/opening-note.css'))->toBeTrue()
+        ->and(ArticleTag::query()->where('slug', 'process')->exists())->toBeTrue();
+
+    File::put($output.'/themes/articles.css', '/* edited */');
+    $this->artisan('minoru:generate')->assertSuccessful();
+
+    expect(File::get($output.'/themes/articles.css'))->toBe('/* edited */')
+        ->and(File::get($output.'/articles/MinoruArticleContent.tsx'))->toContain('dangerouslySetInnerHTML');
+
+    File::deleteDirectory($output);
+});

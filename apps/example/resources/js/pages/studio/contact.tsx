@@ -1,10 +1,10 @@
 import { Head } from '@inertiajs/react';
 import { FormEvent, useState } from 'react';
 import StudioLayout from '@/layouts/studio-layout';
-import { useStudioContactForm } from '@/minoru';
+import { useMinoruForm } from '@/minoru';
 
 export default function Contact() {
-    const form = useStudioContactForm();
+    const form = useMinoruForm('studio-contact');
     const [sent, setSent] = useState(false);
 
     async function submit(event: FormEvent) {

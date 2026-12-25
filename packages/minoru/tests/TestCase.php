@@ -16,6 +16,7 @@ use Filament\Tables\TablesServiceProvider;
 use Filament\Widgets\WidgetsServiceProvider;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
+use Laravel\Ai\AiServiceProvider;
 use Livewire\LivewireServiceProvider;
 use Minoru\Laravel\Filament\MinoruPanelProvider;
 use Minoru\Laravel\Forms\FormRegistry;
@@ -44,6 +45,7 @@ abstract class TestCase extends Orchestra
             TablesServiceProvider::class,
             WidgetsServiceProvider::class,
             FilamentServiceProvider::class,
+            AiServiceProvider::class,
             MinoruServiceProvider::class,
             MinoruPanelProvider::class,
         ];

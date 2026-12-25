@@ -1,10 +1,10 @@
 import { Head } from '@inertiajs/react';
 import { FormEvent, useState } from 'react';
 import StudioLayout from '@/layouts/studio-layout';
-import { useClientFeedbackForm } from '@/minoru';
+import { useMinoruForm } from '@/minoru';
 
 export default function Client() {
-    const form = useClientFeedbackForm();
+    const form = useMinoruForm('client-feedback');
     const [responseId, setResponseId] = useState<number | null>(null);
     const [saved, setSaved] = useState(false);
 
