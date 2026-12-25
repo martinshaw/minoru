@@ -3,6 +3,7 @@
 namespace Minoru\Laravel\Filament\Resources\Articles;
 
 use BackedEnum;
+use Filament\Actions\Action;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
@@ -67,7 +68,15 @@ class ArticleResource extends Resource
                 ->required()
                 ->searchable()
                 ->preload(),
-            DateTimePicker::make('published_at')->label('Published at'),
+            DateTimePicker::make('published_at')
+                ->label('Published at')
+                ->suffixAction(
+                    Action::make('clearPublishedAt')
+                        ->label('Clear published at')
+                        ->icon(Heroicon::OutlinedXMark)
+                        ->visible(fn (Get $get): bool => filled($get('published_at')))
+                        ->action(fn (Set $set) => $set('published_at', null)),
+                ),
             Select::make('author_id')
                 ->label('Author')
                 ->relationship('author', 'name')

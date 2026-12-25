@@ -17,7 +17,7 @@ The first article type or article scaffolds the React article components, hooks,
 
 On the first save, an empty slug is generated from the name. Later name changes leave the slug alone. Editing the slug field updates it.
 
-`published_at` defaults to null. A null value is a draft. Public lists and search omit drafts, and a public show request returns 404. Any set datetime publishes the article.
+`published_at` defaults to null. A null value is a draft. Public lists and search omit drafts, and a public show request returns 404. Any set datetime publishes the article. The form shows a clear button on **Published at** so the article can be returned to draft.
 
 Each save stores a plain-text copy of the HTML for search and SEO. The panel does not show that text.
 
