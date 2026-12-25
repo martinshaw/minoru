@@ -1,9 +1,11 @@
+import { Link } from '@inertiajs/react'
 import { useMinoruArticleMeta } from './hooks/useMinoruArticleMeta'
-import type { MinoruArticleMeta as MinoruArticleMetaData } from './types'
+import type { MinoruArticleMeta as MinoruArticleMetaData, MinoruArticleTagRef } from './types'
 
 type Props = {
   slug: string
   initial?: MinoruArticleMetaData | null
+  tagHref?: (tag: MinoruArticleTagRef) => string
 }
 
 function formatArticleDate(value: string): string {
@@ -15,7 +17,7 @@ function formatArticleDate(value: string): string {
   }).format(new Date(value))
 }
 
-export function MinoruArticleMeta({ slug, initial }: Props) {
+export function MinoruArticleMeta({ slug, initial, tagHref }: Props) {
   const { meta, loading, missing } = useMinoruArticleMeta(slug, initial)
 
   if (loading || missing || !meta) {
@@ -30,7 +32,9 @@ export function MinoruArticleMeta({ slug, initial }: Props) {
       {meta.tags.length > 0 ? (
         <ul className="minoru-article-tags">
           {meta.tags.map((tag) => (
-            <li key={tag.slug}>{tag.name}</li>
+            <li key={tag.slug}>
+              {tagHref ? <Link href={tagHref(tag)}>{tag.name}</Link> : tag.name}
+            </li>
           ))}
         </ul>
       ) : null}

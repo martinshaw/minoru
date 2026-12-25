@@ -450,7 +450,8 @@ it('scaffolds article types, articles, and theme files', function () {
     $this->artisan('minoru:generate')->assertSuccessful();
 
     expect(File::get($output.'/themes/articles.css'))->toBe('/* edited */')
-        ->and(File::get($output.'/articles/MinoruArticleContent.tsx'))->toContain('dangerouslySetInnerHTML');
+        ->and(File::get($output.'/articles/MinoruArticleContent.tsx'))->toContain('dangerouslySetInnerHTML')
+        ->and(File::get($output.'/articles/MinoruArticleSet.tsx'))->toContain('children(article)');
 
     File::deleteDirectory($output);
 });

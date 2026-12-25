@@ -468,6 +468,7 @@ TS;
     protected function setComponent(): string
     {
         return <<<'TSX'
+import type { ReactNode } from 'react'
 import { Link } from '@inertiajs/react'
 import { useMinoruArticleSet } from './hooks/useMinoruArticleSet'
 import type { MinoruArticleFilters, MinoruArticleMeta } from './types'
@@ -475,9 +476,10 @@ import type { MinoruArticleFilters, MinoruArticleMeta } from './types'
 type Props = MinoruArticleFilters & {
   initial?: MinoruArticleMeta[]
   hrefFor?: (article: MinoruArticleMeta) => string
+  children?: (article: MinoruArticleMeta) => ReactNode
 }
 
-export function MinoruArticleSet({ initial, hrefFor, ...filters }: Props) {
+export function MinoruArticleSet({ initial, hrefFor, children, ...filters }: Props) {
   const { articles, loading } = useMinoruArticleSet(filters, initial)
 
   if (loading) {
@@ -487,12 +489,16 @@ export function MinoruArticleSet({ initial, hrefFor, ...filters }: Props) {
   return (
     <div className="minoru-article-set">
       {articles.map((article) => (
-        <article key={article.id} className="minoru-article-set-item">
-          <h2>
-            {hrefFor ? <Link href={hrefFor(article)}>{article.name}</Link> : article.name}
-          </h2>
-          {article.seo.description ? <p>{article.seo.description}</p> : null}
-        </article>
+        <div key={article.id} className="minoru-article-set-item">
+          {children ? children(article) : (
+            <article>
+              <h2>
+                {hrefFor ? <Link href={hrefFor(article)}>{article.name}</Link> : article.name}
+              </h2>
+              {article.seo.description ? <p>{article.seo.description}</p> : null}
+            </article>
+          )}
+        </div>
       ))}
     </div>
   )
@@ -504,12 +510,14 @@ TSX;
     protected function metaComponent(): string
     {
         return <<<'TSX'
+import { Link } from '@inertiajs/react'
 import { useMinoruArticleMeta } from './hooks/useMinoruArticleMeta'
-import type { MinoruArticleMeta as MinoruArticleMetaData } from './types'
+import type { MinoruArticleMeta as MinoruArticleMetaData, MinoruArticleTagRef } from './types'
 
 type Props = {
   slug: string
   initial?: MinoruArticleMetaData | null
+  tagHref?: (tag: MinoruArticleTagRef) => string
 }
 
 function formatArticleDate(value: string): string {
@@ -521,7 +529,7 @@ function formatArticleDate(value: string): string {
   }).format(new Date(value))
 }
 
-export function MinoruArticleMeta({ slug, initial }: Props) {
+export function MinoruArticleMeta({ slug, initial, tagHref }: Props) {
   const { meta, loading, missing } = useMinoruArticleMeta(slug, initial)
 
   if (loading || missing || !meta) {
@@ -536,7 +544,9 @@ export function MinoruArticleMeta({ slug, initial }: Props) {
       {meta.tags.length > 0 ? (
         <ul className="minoru-article-tags">
           {meta.tags.map((tag) => (
-            <li key={tag.slug}>{tag.name}</li>
+            <li key={tag.slug}>
+              {tagHref ? <Link href={tagHref(tag)}>{tag.name}</Link> : tag.name}
+            </li>
           ))}
         </ul>
       ) : null}
@@ -584,14 +594,15 @@ TSX;
 import { MinoruArticleContent } from './MinoruArticleContent'
 import { MinoruArticleMeta } from './MinoruArticleMeta'
 import { articleThemeClass } from './theme'
-import type { MinoruArticle as MinoruArticleData } from './types'
+import type { MinoruArticle as MinoruArticleData, MinoruArticleTagRef } from './types'
 
 type Props = {
   slug: string
   initial?: MinoruArticleData | null
+  tagHref?: (tag: MinoruArticleTagRef) => string
 }
 
-export function MinoruArticle({ slug, initial }: Props) {
+export function MinoruArticle({ slug, initial, tagHref }: Props) {
   const meta = initial
     ? {
         id: initial.id,
@@ -607,7 +618,7 @@ export function MinoruArticle({ slug, initial }: Props) {
 
   return (
     <article className={initial ? articleThemeClass(initial) : 'minoru-article'}>
-      <MinoruArticleMeta slug={slug} initial={initial === undefined ? undefined : meta ?? null} />
+      <MinoruArticleMeta slug={slug} initial={initial === undefined ? undefined : meta ?? null} tagHref={tagHref} />
       <MinoruArticleContent slug={slug} initial={initial === undefined ? undefined : initial?.content ?? null} />
     </article>
   )

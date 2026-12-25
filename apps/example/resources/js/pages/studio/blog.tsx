@@ -1,4 +1,4 @@
-import { Head } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
 import JournalSearch from '@/components/journal-search';
 import StudioLayout from '@/layouts/studio-layout';
 import { MinoruArticleSet } from '@/minoru';
@@ -15,7 +15,19 @@ export default function Blog({ articles }: { articles: MinoruArticleMeta[] }) {
                     <JournalSearch />
                 </div>
                 <div className="mt-10">
-                    <MinoruArticleSet initial={articles} hrefFor={(article) => `/blog/${article.slug}`} />
+                    <MinoruArticleSet initial={articles}>
+                        {(article) => (
+                            <article>
+                                <h2>
+                                    <Link href={`/blog/${article.slug}`}>{article.name}</Link>
+                                </h2>
+                                {article.seo.description ? <p>{article.seo.description}</p> : null}
+                                {article.tags.length > 0 ? (
+                                    <p>{article.tags.map((tag) => tag.name).join(', ')}</p>
+                                ) : null}
+                            </article>
+                        )}
+                    </MinoruArticleSet>
                 </div>
             </section>
         </StudioLayout>

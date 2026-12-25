@@ -18,7 +18,11 @@ export default function BlogShow({
                 {article.seo.description ? <meta name="description" content={article.seo.description} /> : null}
             </Head>
             <section className="mx-auto max-w-3xl px-6 py-16">
-                <MinoruArticle slug={article.slug} initial={article} />
+                <MinoruArticle
+                    slug={article.slug}
+                    initial={article}
+                    tagHref={(tag) => `/blog/search?tag=${encodeURIComponent(tag.slug)}`}
+                />
                 {related.length > 0 ? (
                     <div className="mt-16">
                         <h2 className="font-serif text-3xl">Related articles</h2>
