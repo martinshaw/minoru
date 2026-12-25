@@ -12,8 +12,10 @@ It includes five forms:
 
 Seeded users:
 
-- `editor@northline.studio` / `password` can sign in at `/client/login` and open `/client`
+- `editor@northline.studio` / `password` can sign in at `/client/login` and open `/client`. After signing in on the studio site, editors also get a Panel link in the header.
 - `client@northline.studio` / `password` can use Client login and then open `/feedback`
+
+The studio site is an Inertia app. The Panel link is a normal hyperlink, so the browser loads the Filament panel as a full page.
 
 The example panel declaration enables user management and password reset. Editors can open Users in the panel, create accounts, and reset passwords.
 

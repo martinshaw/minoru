@@ -10,6 +10,8 @@ Minoru registers a Filament panel. The default panel path is `/client`. Form API
 
 The panel uses Filament's login page. Users must implement `Filament\Models\Contracts\FilamentUser` and return true from `canAccessPanel()`.
 
+The panel returns a full HTML document. From an Inertia page, link to it with a normal anchor such as `<a href="/client">`, so the browser loads the panel as its own page.
+
 ## Application login
 
 ```php
