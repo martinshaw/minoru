@@ -28,7 +28,7 @@ class ArticleScaffolder
 
         $relative = filled($type->theming_file) ? $type->theming_file : 'themes/'.$type->slug.'.css';
         $absolute = ArticleTheme::outputPath().'/'.$relative;
-        $this->write($absolute, $this->scopedTheme('.minoru-article-type-'.$type->slug), false);
+        $this->write($absolute, $this->scopedTheme('.minoru-article--type-'.$type->slug), false);
 
         if ($type->theming_file !== $relative) {
             $type->forceFill(['theming_file' => $relative])->save();
@@ -46,7 +46,7 @@ class ArticleScaffolder
         $relative = 'themes/'.$typeSlug.'/'.$article->slug.'.css';
         $absolute = ArticleTheme::outputPath().'/'.$relative;
         File::ensureDirectoryExists(dirname($absolute));
-        $this->write($absolute, $this->scopedTheme('.minoru-article-'.$article->slug), false);
+        $this->write($absolute, $this->scopedTheme('.minoru-article--'.$article->slug), false);
 
         if ($article->theming_file !== $relative) {
             $article->forceFill(['theming_file' => $relative])->save();
@@ -188,7 +188,7 @@ export function MinoruArticleStyles({ styles }: { styles: string[] }) {
 }
 
 export function articleThemeClass(article: { slug: string; type: { slug: string } | null }): string {
-  return ['minoru-article', article.type ? `minoru-article-type-${article.type.slug}` : '', `minoru-article-${article.slug}`]
+  return ['minoru-article', article.type ? `minoru-article--type-${article.type.slug}` : '', `minoru-article--${article.slug}`]
     .filter(Boolean)
     .join(' ')
 }
@@ -489,13 +489,13 @@ export function MinoruArticleSet({ initial, hrefFor, children, ...filters }: Pro
   return (
     <div className="minoru-article-set">
       {articles.map((article) => (
-        <div key={article.id} className="minoru-article-set-item">
+        <div key={article.id} className="minoru-article-set__item">
           {children ? children(article) : (
             <article>
-              <h2>
-                {hrefFor ? <Link href={hrefFor(article)}>{article.name}</Link> : article.name}
+              <h2 className="minoru-article-set__title">
+                {hrefFor ? <Link className="minoru-article-set__link" href={hrefFor(article)}>{article.name}</Link> : article.name}
               </h2>
-              {article.seo.description ? <p>{article.seo.description}</p> : null}
+              {article.seo.description ? <p className="minoru-article-set__description">{article.seo.description}</p> : null}
             </article>
           )}
         </div>
@@ -537,15 +537,15 @@ export function MinoruArticleMeta({ slug, initial, tagHref }: Props) {
   }
 
   return (
-    <header className="minoru-article-meta">
-      <h1>{meta.name}</h1>
-      {meta.author ? <p className="minoru-article-author">{meta.author.name}</p> : null}
-      {meta.published_at ? <time dateTime={meta.published_at}>{formatArticleDate(meta.published_at)}</time> : null}
+    <header className="minoru-article__meta">
+      <h1 className="minoru-article__title">{meta.name}</h1>
+      {meta.author ? <p className="minoru-article__author">{meta.author.name}</p> : null}
+      {meta.published_at ? <time className="minoru-article__published" dateTime={meta.published_at}>{formatArticleDate(meta.published_at)}</time> : null}
       {meta.tags.length > 0 ? (
-        <ul className="minoru-article-tags">
+        <ul className="minoru-article__tags">
           {meta.tags.map((tag) => (
-            <li key={tag.slug}>
-              {tagHref ? <Link href={tagHref(tag)}>{tag.name}</Link> : tag.name}
+            <li key={tag.slug} className="minoru-article__tag">
+              {tagHref ? <Link className="minoru-article__tag-link" href={tagHref(tag)}>{tag.name}</Link> : tag.name}
             </li>
           ))}
         </ul>
@@ -578,7 +578,7 @@ export function MinoruArticleContent({ slug, initial, className }: Props) {
   }
 
   return (
-    <div className={['minoru-article-content', className].filter(Boolean).join(' ')}>
+    <div className={['minoru-article__content', className].filter(Boolean).join(' ')}>
       <MinoruArticleStyles styles={content.styles} />
       <div dangerouslySetInnerHTML={{ __html: content.html }} />
     </div>

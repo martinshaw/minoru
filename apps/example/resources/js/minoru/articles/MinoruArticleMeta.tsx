@@ -25,15 +25,15 @@ export function MinoruArticleMeta({ slug, initial, tagHref }: Props) {
   }
 
   return (
-    <header className="minoru-article-meta">
-      <h1>{meta.name}</h1>
-      {meta.author ? <p className="minoru-article-author">{meta.author.name}</p> : null}
-      {meta.published_at ? <time dateTime={meta.published_at}>{formatArticleDate(meta.published_at)}</time> : null}
+    <header className="minoru-article__meta">
+      <h1 className="minoru-article__title">{meta.name}</h1>
+      {meta.author ? <p className="minoru-article__author">{meta.author.name}</p> : null}
+      {meta.published_at ? <time className="minoru-article__published" dateTime={meta.published_at}>{formatArticleDate(meta.published_at)}</time> : null}
       {meta.tags.length > 0 ? (
-        <ul className="minoru-article-tags">
+        <ul className="minoru-article__tags">
           {meta.tags.map((tag) => (
-            <li key={tag.slug}>
-              {tagHref ? <Link href={tagHref(tag)}>{tag.name}</Link> : tag.name}
+            <li key={tag.slug} className="minoru-article__tag">
+              {tagHref ? <Link className="minoru-article__tag-link" href={tagHref(tag)}>{tag.name}</Link> : tag.name}
             </li>
           ))}
         </ul>

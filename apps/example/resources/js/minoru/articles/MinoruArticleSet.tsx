@@ -19,13 +19,13 @@ export function MinoruArticleSet({ initial, hrefFor, children, ...filters }: Pro
   return (
     <div className="minoru-article-set">
       {articles.map((article) => (
-        <div key={article.id} className="minoru-article-set-item">
+        <div key={article.id} className="minoru-article-set__item">
           {children ? children(article) : (
             <article>
-              <h2>
-                {hrefFor ? <Link href={hrefFor(article)}>{article.name}</Link> : article.name}
+              <h2 className="minoru-article-set__title">
+                {hrefFor ? <Link className="minoru-article-set__link" href={hrefFor(article)}>{article.name}</Link> : article.name}
               </h2>
-              {article.seo.description ? <p>{article.seo.description}</p> : null}
+              {article.seo.description ? <p className="minoru-article-set__description">{article.seo.description}</p> : null}
             </article>
           )}
         </div>

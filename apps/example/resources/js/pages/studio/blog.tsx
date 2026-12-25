@@ -18,12 +18,14 @@ export default function Blog({ articles }: { articles: MinoruArticleMeta[] }) {
                     <MinoruArticleSet initial={articles}>
                         {(article) => (
                             <article>
-                                <h2>
-                                    <Link href={`/blog/${article.slug}`}>{article.name}</Link>
+                                <h2 className="minoru-article-set__title">
+                                    <Link className="minoru-article-set__link" href={`/blog/${article.slug}`}>
+                                        {article.name}
+                                    </Link>
                                 </h2>
-                                {article.seo.description ? <p>{article.seo.description}</p> : null}
+                                {article.seo.description ? <p className="minoru-article-set__description">{article.seo.description}</p> : null}
                                 {article.tags.length > 0 ? (
-                                    <p>{article.tags.map((tag) => tag.name).join(', ')}</p>
+                                    <p className="minoru-article-set__tags">{article.tags.map((tag) => tag.name).join(', ')}</p>
                                 ) : null}
                             </article>
                         )}

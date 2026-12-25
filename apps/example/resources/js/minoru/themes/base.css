@@ -1,34 +1,34 @@
 .minoru-article,
 .minoru-article-set,
-.minoru-article-meta,
-.minoru-article-content {
+.minoru-article__meta,
+.minoru-article__content {
   box-sizing: border-box;
 }
 
-.minoru-article-content {
+.minoru-article__content {
   line-height: 1.7;
 }
 
-.minoru-article-content :where(h1, h2, h3, h4) {
+.minoru-article__content :where(h1, h2, h3, h4) {
   line-height: 1.2;
   margin: 1.4em 0 0.5em;
 }
 
-.minoru-article-content :where(p, ul, ol, blockquote, pre) {
+.minoru-article__content :where(p, ul, ol, blockquote, pre) {
   margin: 0 0 1em;
 }
 
-.minoru-article-content :where(img, video) {
+.minoru-article__content :where(img, video) {
   display: block;
   max-width: 100%;
   height: auto;
 }
 
-.minoru-article-content :where(a) {
+.minoru-article__content :where(a) {
   text-decoration: underline;
 }
 
-.minoru-article-content :where(blockquote) {
+.minoru-article__content :where(blockquote) {
   border-left: 3px solid currentColor;
   padding-left: 1em;
 }
@@ -38,7 +38,7 @@
   gap: 1.5rem;
 }
 
-.minoru-article-meta {
+.minoru-article__meta {
   display: grid;
   gap: 0.35rem;
 }
