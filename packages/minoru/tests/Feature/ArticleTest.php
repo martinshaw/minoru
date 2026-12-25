@@ -160,6 +160,27 @@ it('renders a rich editor document as HTML', function () {
     ]))->toBe('<p>Hello</p>');
 });
 
+it('clears published at from the article form', function () {
+    $editor = User::query()->create([
+        'name' => 'Editor',
+        'email' => 'editor@example.test',
+        'password' => 'password',
+        'panel' => true,
+    ]);
+
+    $this->actingAs($editor);
+
+    $article = publishedArticle(articleType());
+
+    Livewire::test(EditArticle::class, ['record' => $article->getRouteKey()])
+        ->assertFormComponentActionExists('published_at', 'clearPublishedAt')
+        ->callFormComponentAction('published_at', 'clearPublishedAt')
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect($article->fresh()->published_at)->toBeNull();
+});
+
 it('saves article HTML source from the panel editor', function () {
     $editor = User::query()->create([
         'name' => 'Editor',
