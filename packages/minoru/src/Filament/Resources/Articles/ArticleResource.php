@@ -4,6 +4,7 @@ namespace Minoru\Laravel\Filament\Resources\Articles;
 
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
@@ -17,6 +18,7 @@ use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Enums\RecordActionsPosition;
 use Filament\Tables\Table;
 use Illuminate\Support\Facades\Schema as SchemaFacade;
 use Minoru\Laravel\Filament\Resources\Articles\Pages\CreateArticle;
@@ -140,7 +142,44 @@ class ArticleResource extends Resource
                 TextColumn::make('author.name')->label('Author')->placeholder('—'),
                 TextColumn::make('published_at')->dateTime()->placeholder('Draft')->sortable(),
             ])
-            ->defaultSort('published_at', 'desc');
+            ->defaultSort('published_at', 'desc')
+            ->recordActions([
+                ActionGroup::make([
+                    static::publishAction(),
+                    static::openArticleAction(),
+                ]),
+            ], position: RecordActionsPosition::BeforeColumns);
+    }
+
+    public static function publishAction(): Action
+    {
+        return Action::make('publish')
+            ->label(fn (Article $record): string => $record->isPublished() ? 'Unpublish' : 'Publish')
+            ->action(function (Article $record): void {
+                $record->forceFill([
+                    'published_at' => $record->isPublished() ? null : now(),
+                ])->save();
+            });
+    }
+
+    public static function openArticleAction(): Action
+    {
+        return Action::make('openArticle')
+            ->label('Open article')
+            ->url(fn (Article $record): ?string => static::publicUrl($record))
+            ->openUrlInNewTab()
+            ->visible(fn (Article $record): bool => $record->isPublished() && filled(static::publicUrl($record)));
+    }
+
+    public static function publicUrl(Article $article): ?string
+    {
+        $path = config('minoru.articles.public_path');
+
+        if (! is_string($path) || $path === '' || $article->slug === '') {
+            return null;
+        }
+
+        return str_replace('{slug}', $article->slug, $path);
     }
 
     public static function getPages(): array

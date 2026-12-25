@@ -19,6 +19,14 @@ On the first save, an empty slug is generated from the name. Later name changes 
 
 `published_at` defaults to null. A null value is a draft. Public lists and search omit drafts, and a public show request returns 404. Any set datetime publishes the article. The form shows a clear button on **Published at** so the article can be returned to draft.
 
+The edit form actions include **Publish** or **Unpublish**, depending on the current state. The articles table has the same control in a dropdown before the row. **Open article** appears in both places when the article is published. Set the public path in `config/minoru.php`:
+
+```php
+'articles' => [
+    'public_path' => '/blog/{slug}',
+],
+```
+
 Each save stores a plain-text copy of the HTML for search and SEO. The panel does not show that text.
 
 ## Editor
