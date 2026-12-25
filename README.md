@@ -79,6 +79,8 @@ An empty slug is generated on the first save. Later name changes leave the slug 
 
 The article form uses a large rich editor with an optional HTML source view. **Generate SEO** asks Laravel AI for a title, description, and keywords when `minoru.articles.seo` is enabled.
 
+The articles list can export and import articles as JSON. Each article has a UUID. Import creates missing UUIDs and leaves existing articles unchanged unless **Overwrite existing articles** is ticked.
+
 Details: [Articles](docs/articles.md).
 
 ## Frontend

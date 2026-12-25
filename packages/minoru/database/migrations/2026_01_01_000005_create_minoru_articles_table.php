@@ -10,6 +10,7 @@ return new class extends Migration
     {
         Schema::create('minoru_articles', function (Blueprint $table) {
             $table->id();
+            $table->uuid('uuid')->unique();
             $table->foreignId('article_type_id')->constrained('minoru_article_types')->cascadeOnDelete();
             $table->string('name');
             $table->string('slug')->unique();

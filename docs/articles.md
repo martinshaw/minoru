@@ -21,6 +21,18 @@ On the first save, an empty slug is generated from the name. Later name changes 
 
 Each save stores a plain-text copy of the HTML for search and SEO. The panel does not show that text.
 
+## Import and export
+
+Each article has a UUID that stays the same after later edits. The articles list can export every article as JSON, including that UUID, type, tags, author email, SEO, and HTML.
+
+Import reads the same file. A UUID that is not already stored creates an article. A UUID that already exists is left unchanged unless **Overwrite existing articles** is ticked. That checkbox starts unticked. A slug that belongs to a different UUID is rejected for that row. Theme CSS files are not included in the export.
+
+Existing installs need the article UUID migration:
+
+```bash
+php artisan migrate
+```
+
 ## Editor
 
 The article form uses a large rich editor. **Edit HTML source** swaps the editor for the HTML. SEO fields are editable. **Generate SEO** asks Laravel AI for a title, description, and keywords from the article name and stored text.
