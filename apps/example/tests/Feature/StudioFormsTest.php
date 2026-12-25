@@ -1,10 +1,16 @@
 <?php
 
 use App\Models\User;
+use Filament\Facades\Filament;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
+use Livewire\Livewire;
+use Minoru\Laravel\Filament\Resources\Forms\Pages\ViewForm;
+use Minoru\Laravel\Filament\Resources\Forms\RelationManagers\ResponsesRelationManager;
+use Minoru\Laravel\Forms\FormRegistry;
 use Minoru\Laravel\Mail\FormResponseCreatedMail;
+use Minoru\Laravel\Models\Form;
 use Minoru\Laravel\Models\FormResponse;
 
 it('accepts a public studio contact response', function () {
@@ -94,6 +100,32 @@ it('renders the studio pages', function () {
     $this->get('/services')->assertOk();
     $this->get('/contact')->assertOk();
     $this->get('/careers')->assertOk();
+});
+
+it('shows an option caption and the stored value in response table cells', function () {
+    app(FormRegistry::class)->sync();
+
+    FormResponse::query()->create([
+        'form_name' => 'client-feedback',
+        'data' => [
+            'rating' => 'good',
+            'comment' => 'Clear process',
+            'follow_up' => false,
+        ],
+    ]);
+
+    $editor = User::query()->where('email', 'editor@northline.studio')->first()
+        ?? User::factory()->create(['is_panel' => true]);
+
+    $this->actingAs($editor);
+    Filament::setCurrentPanel(Filament::getPanel('minoru'));
+
+    Livewire::test(ResponsesRelationManager::class, [
+        'ownerRecord' => Form::query()->where('name', 'client-feedback')->first(),
+        'pageClass' => ViewForm::class,
+    ])
+        ->assertSee('Good')
+        ->assertSee('good');
 });
 
 it('keeps the panel behind a session login and sends clients to the client area', function () {

@@ -35,7 +35,7 @@ class ResponsesRelationManager extends RelationManager
             $field = $definition->field($fieldName);
             $columns[] = TextColumn::make('data.'.$fieldName)
                 ->label($field?->label ?? $fieldName)
-                ->formatStateUsing(function ($state): string {
+                ->formatStateUsing(function ($state) use ($field): string {
                     if (is_array($state) && isset($state['original_name'])) {
                         return (string) $state['original_name'];
                     }
@@ -44,7 +44,24 @@ class ResponsesRelationManager extends RelationManager
                         return $state ? 'Yes' : 'No';
                     }
 
+                    if (is_scalar($state) && $field?->options !== null) {
+                        $value = (string) $state;
+
+                        if (array_key_exists($value, $field->options)) {
+                            return $field->options[$value];
+                        }
+                    }
+
                     return is_scalar($state) || $state === null ? (string) ($state ?? '—') : json_encode($state);
+                })
+                ->description(function ($state) use ($field): ?string {
+                    if ($field?->options === null || ! is_scalar($state)) {
+                        return null;
+                    }
+
+                    $value = (string) $state;
+
+                    return array_key_exists($value, $field->options) ? $value : null;
                 });
         }
 
