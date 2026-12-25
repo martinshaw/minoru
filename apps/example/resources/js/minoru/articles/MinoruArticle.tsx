@@ -1,14 +1,15 @@
 import { MinoruArticleContent } from './MinoruArticleContent'
 import { MinoruArticleMeta } from './MinoruArticleMeta'
 import { articleThemeClass } from './theme'
-import type { MinoruArticle as MinoruArticleData } from './types'
+import type { MinoruArticle as MinoruArticleData, MinoruArticleTagRef } from './types'
 
 type Props = {
   slug: string
   initial?: MinoruArticleData | null
+  tagHref?: (tag: MinoruArticleTagRef) => string
 }
 
-export function MinoruArticle({ slug, initial }: Props) {
+export function MinoruArticle({ slug, initial, tagHref }: Props) {
   const meta = initial
     ? {
         id: initial.id,
@@ -24,7 +25,7 @@ export function MinoruArticle({ slug, initial }: Props) {
 
   return (
     <article className={initial ? articleThemeClass(initial) : 'minoru-article'}>
-      <MinoruArticleMeta slug={slug} initial={initial === undefined ? undefined : meta ?? null} />
+      <MinoruArticleMeta slug={slug} initial={initial === undefined ? undefined : meta ?? null} tagHref={tagHref} />
       <MinoruArticleContent slug={slug} initial={initial === undefined ? undefined : initial?.content ?? null} />
     </article>
   )

@@ -53,7 +53,36 @@ it('renders the journal, article, and search pages', function () {
         ->assertInertia(fn (Assert $page) => $page
             ->component('studio/blog-search')
             ->where('search', 'booking')
+            ->where('tag', '')
             ->has('articles', 1));
+});
+
+it('filters journal search by tag', function () {
+    $article = seedJournalArticle();
+    $tag = ArticleTag::query()->create(['name' => 'Process', 'slug' => 'process']);
+    $article->tags()->attach($tag);
+
+    seedJournalArticle([
+        'name' => 'Brand journal note',
+        'slug' => 'brand-journal-note',
+        'content' => '<p>A brand note.</p>',
+    ]);
+
+    seedJournalArticle([
+        'name' => 'Draft process note',
+        'slug' => 'draft-process-note',
+        'published_at' => null,
+    ])->tags()->attach($tag);
+
+    $this->get('/blog/search?tag=process')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('studio/blog-search')
+            ->where('search', '')
+            ->where('tag', 'process')
+            ->has('tags', 1)
+            ->has('articles', 1)
+            ->where('articles.0.slug', 'published-journal-note'));
 });
 
 it('returns not found for a draft article page', function () {
