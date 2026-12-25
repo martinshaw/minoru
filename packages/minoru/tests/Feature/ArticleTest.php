@@ -4,6 +4,7 @@ use Filament\Actions\Testing\TestAction;
 use Illuminate\Support\Facades\File;
 use Livewire\Livewire;
 use Minoru\Laravel\Ai\ArticleSeoAgent;
+use Minoru\Laravel\Filament\Resources\Articles\Pages\CreateArticle;
 use Minoru\Laravel\Filament\Resources\Articles\Pages\EditArticle;
 use Minoru\Laravel\Filament\Resources\Articles\Pages\ListArticles;
 use Minoru\Laravel\Models\Article;
@@ -205,6 +206,72 @@ it('publishes and unpublishes from the article form and table', function () {
 
     Livewire::test(ListArticles::class)
         ->assertTableActionHidden('openArticle', $article->fresh());
+});
+
+it('asks for confirmation before changing an article slug', function () {
+    $editor = User::query()->create([
+        'name' => 'Editor',
+        'email' => 'editor@example.test',
+        'password' => 'password',
+        'panel' => true,
+    ]);
+
+    $this->actingAs($editor);
+
+    $article = publishedArticle(articleType(), [
+        'name' => 'Slug note',
+        'slug' => 'slug-note',
+    ]);
+
+    Livewire::test(EditArticle::class, ['record' => $article->getRouteKey()])
+        ->fillForm(['name' => 'Slug note renamed'])
+        ->call('save')
+        ->assertHasNoFormErrors()
+        ->assertActionNotMounted('confirmSlugChange');
+
+    expect($article->fresh()->slug)->toBe('slug-note')
+        ->and($article->fresh()->name)->toBe('Slug note renamed');
+
+    Livewire::test(EditArticle::class, ['record' => $article->getRouteKey()])
+        ->fillForm(['slug' => 'renamed-slug'])
+        ->assertSee('Changing the slug changes the public article address.')
+        ->call('save')
+        ->assertActionMounted('confirmSlugChange');
+
+    expect($article->fresh()->slug)->toBe('slug-note');
+
+    Livewire::test(EditArticle::class, ['record' => $article->getRouteKey()])
+        ->fillForm(['slug' => 'renamed-slug'])
+        ->call('save')
+        ->callMountedAction()
+        ->assertHasNoFormErrors();
+
+    expect($article->fresh()->slug)->toBe('renamed-slug');
+});
+
+it('creates an article with a manual slug without asking for confirmation', function () {
+    $editor = User::query()->create([
+        'name' => 'Editor',
+        'email' => 'editor@example.test',
+        'password' => 'password',
+        'panel' => true,
+    ]);
+
+    $this->actingAs($editor);
+
+    $type = articleType();
+
+    Livewire::test(CreateArticle::class)
+        ->fillForm([
+            'name' => 'Manual slug',
+            'slug' => 'manual-slug',
+            'article_type_id' => $type->id,
+            'content' => '<p>Draft copy.</p>',
+        ])
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    expect(Article::query()->where('slug', 'manual-slug')->exists())->toBeTrue();
 });
 
 it('clears published at from the article form', function () {

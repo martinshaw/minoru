@@ -16,6 +16,21 @@ class EditArticle extends EditRecord
 {
     protected static string $resource = ArticleResource::class;
 
+    public bool $slugChangeConfirmed = false;
+
+    public function save(bool $shouldRedirect = true, bool $shouldSendSavedNotification = true): void
+    {
+        if (! $this->slugChangeConfirmed && $this->slugWouldChange()) {
+            $this->mountAction('confirmSlugChange');
+
+            return;
+        }
+
+        $this->slugChangeConfirmed = false;
+
+        parent::save($shouldRedirect, $shouldSendSavedNotification);
+    }
+
     /**
      * @return array<Action>
      */
@@ -60,6 +75,32 @@ class EditArticle extends EditRecord
                 }),
             DeleteAction::make(),
         ];
+    }
+
+    public function confirmSlugChangeAction(): Action
+    {
+        return Action::make('confirmSlugChange')
+            ->requiresConfirmation()
+            ->modalHeading('Change slug?')
+            ->modalDescription('Are you sure you want to change the slug? The public article address will change.')
+            ->modalSubmitActionLabel('Change slug')
+            ->action(function (): void {
+                $this->slugChangeConfirmed = true;
+                $this->save();
+            });
+    }
+
+    protected function slugWouldChange(): bool
+    {
+        /** @var Article $record */
+        $record = $this->getRecord();
+        $slug = trim((string) ($this->data['slug'] ?? ''));
+
+        if ($slug === '') {
+            $slug = Article::uniqueSlug((string) ($this->data['name'] ?? $record->name), $record->getKey());
+        }
+
+        return $slug !== $record->slug;
     }
 
     /**
