@@ -249,6 +249,56 @@ it('asks for confirmation before changing an article slug', function () {
     expect($article->fresh()->slug)->toBe('renamed-slug');
 });
 
+it('collapses the SEO section on a new article and fills it on save', function () {
+    config([
+        'minoru.articles.seo.enabled' => true,
+        'minoru.articles.seo.provider' => 'openai',
+        'minoru.articles.seo.model' => 'gpt-test',
+    ]);
+
+    ArticleSeoAgent::fake([
+        [
+            'title' => 'Generated title',
+            'description' => 'Generated description',
+            'keywords' => 'generated, keywords',
+        ],
+    ]);
+
+    $editor = User::query()->create([
+        'name' => 'Editor',
+        'email' => 'editor@example.test',
+        'password' => 'password',
+        'panel' => true,
+    ]);
+
+    $this->actingAs($editor)
+        ->get('/client/articles/create')
+        ->assertOk()
+        ->assertSee('SEO will be populated by AI when the article is saved.');
+
+    Livewire::test(CreateArticle::class)
+        ->fillForm([
+            'name' => 'Generated seo note',
+            'article_type_id' => articleType()->id,
+            'content' => '<p>Draft copy.</p>',
+        ])
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    expect(Article::query()->where('slug', 'generated-seo-note')->value('seo'))->toMatchArray([
+        'title' => 'Generated title',
+        'description' => 'Generated description',
+        'keywords' => 'generated, keywords',
+    ]);
+
+    $article = publishedArticle(articleType(), ['name' => 'Existing note']);
+
+    $this->actingAs($editor)
+        ->get('/client/articles/'.$article->getRouteKey().'/edit')
+        ->assertOk()
+        ->assertDontSee('SEO will be populated by AI when the article is saved.');
+});
+
 it('creates an article with a manual slug without asking for confirmation', function () {
     $editor = User::query()->create([
         'name' => 'Editor',

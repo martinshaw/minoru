@@ -82,7 +82,7 @@ php artisan migrate
 
 ## Editor
 
-The article form uses a large rich editor. **Edit HTML source** sits below the editor and swaps it for the HTML. The SEO section is full width. SEO fields are editable. **Generate SEO** asks Laravel AI for a title, description, and keywords from the article name and stored text.
+The article form uses a large rich editor. **Edit HTML source** sits below the editor and swaps it for the HTML. The SEO section is full width. On a new article the section starts collapsed and notes that SEO will be populated by AI when the article is saved. SEO fields stay editable. Saving a new article fills empty SEO fields when generation is enabled. **Generate SEO** on the edit form asks Laravel AI for a title, description, and keywords from the article name and stored text.
 
 Configure generation in `config/minoru.php`:
 
