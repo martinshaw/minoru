@@ -4,6 +4,7 @@ use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
+use Minoru\Laravel\Forms\FormRegistry;
 use Minoru\Laravel\Mail\FormResponseCreatedMail;
 use Minoru\Laravel\Models\FormResponse;
 
@@ -122,4 +123,27 @@ it('keeps the panel behind a session login and sends clients to the feedback pag
         'message' => 'Still on the API path',
         'subscribe' => false,
     ])->assertCreated();
+});
+
+it('shows only editable form settings in the panel', function () {
+    app(FormRegistry::class)->sync();
+
+    $editor = User::factory()->create(['is_panel' => true]);
+
+    $this->actingAs($editor)
+        ->get('/minoru/forms/studio-contact')
+        ->assertOk()
+        ->assertSee('Title')
+        ->assertSee('Description')
+        ->assertDontSee('Can create response')
+        ->assertDontSee('Auth guards')
+        ->assertDontSee('Response table columns')
+        ->assertSee('Save');
+
+    $this->actingAs($editor)
+        ->get('/minoru/forms/client-feedback')
+        ->assertOk()
+        ->assertDontSee('Form definition')
+        ->assertDontSee('Can create response')
+        ->assertDontSee('Save');
 });
