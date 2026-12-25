@@ -1,13 +1,18 @@
 <?php
 
+use App\Minoru\ArticleTypes\Journal;
+use App\Minoru\ArticleTypes\StudioNotes;
 use Inertia\Testing\AssertableInertia as Assert;
+use Minoru\Laravel\Articles\ArticleTypeRegistry;
 use Minoru\Laravel\Models\Article;
 use Minoru\Laravel\Models\ArticleTag;
 use Minoru\Laravel\Models\ArticleType;
 
 function seedJournalArticle(array $overrides = []): Article
 {
-    $type = ArticleType::query()->firstOrCreate(['slug' => 'journal'], ['name' => 'Journal']);
+    app(ArticleTypeRegistry::class)->sync();
+
+    $type = ArticleType::query()->where('slug', 'journal')->firstOrFail();
 
     return Article::query()->create(array_merge([
         'article_type_id' => $type->id,
@@ -22,6 +27,15 @@ function seedJournalArticle(array $overrides = []): Article
         ],
     ], $overrides));
 }
+
+it('syncs the example article type classes', function () {
+    app(ArticleTypeRegistry::class)->sync();
+
+    expect(ArticleType::query()->where('slug', 'journal')->value('class_name'))
+        ->toBe(Journal::class)
+        ->and(ArticleType::query()->where('slug', 'studio-notes')->value('class_name'))
+        ->toBe(StudioNotes::class);
+});
 
 it('renders the journal, article, and search pages', function () {
     $article = seedJournalArticle();

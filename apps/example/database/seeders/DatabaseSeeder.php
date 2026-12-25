@@ -4,11 +4,13 @@ namespace Database\Seeders;
 
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Minoru\Laravel\Articles\ArticleTypeRegistry;
 use Minoru\Laravel\Forms\FormRegistry;
 use Minoru\Laravel\Models\Article;
 use Minoru\Laravel\Models\ArticleTag;
 use Minoru\Laravel\Models\ArticleType;
 use Minoru\Laravel\Models\FormResponse;
+use Minoru\Laravel\Settings\SettingRegistry;
 use Minoru\Laravel\Support\ArticleScaffolder;
 
 class DatabaseSeeder extends Seeder
@@ -36,6 +38,8 @@ class DatabaseSeeder extends Seeder
         );
 
         app(FormRegistry::class)->sync();
+        app(SettingRegistry::class)->sync();
+        app(ArticleTypeRegistry::class)->sync();
 
         FormResponse::query()->firstOrCreate(
             ['form_name' => 'studio-contact', 'idempotency_key' => 'seed-contact'],
@@ -70,14 +74,8 @@ class DatabaseSeeder extends Seeder
         $scaffolder = app(ArticleScaffolder::class);
         $editor = User::query()->where('email', 'editor@northline.studio')->first();
 
-        $journal = ArticleType::query()->firstOrCreate(
-            ['slug' => 'journal'],
-            ['name' => 'Journal'],
-        );
-        $notes = ArticleType::query()->firstOrCreate(
-            ['slug' => 'studio-notes'],
-            ['name' => 'Studio notes'],
-        );
+        $journal = ArticleType::query()->where('slug', 'journal')->firstOrFail();
+        $notes = ArticleType::query()->where('slug', 'studio-notes')->firstOrFail();
 
         $scaffolder->scaffoldTypeTheme($journal);
         $scaffolder->scaffoldTypeTheme($notes);

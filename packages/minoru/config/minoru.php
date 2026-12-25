@@ -32,9 +32,19 @@ return [
         ],
     ],
 
+    'settings' => [
+        'discover_in' => app_path('Minoru/Settings'),
+        'discover_namespace' => 'App\\Minoru\\Settings',
+        'route_prefix' => 'minoru/settings',
+    ],
+
     'articles' => [
         'route_prefix' => 'minoru/articles',
         'public_path' => null,
+        'types' => [
+            'discover_in' => app_path('Minoru/ArticleTypes'),
+            'discover_namespace' => 'App\\Minoru\\ArticleTypes',
+        ],
         'seo' => [
             'enabled' => env('MINORU_ARTICLE_SEO', false),
             'provider' => env('MINORU_ARTICLE_SEO_PROVIDER'),

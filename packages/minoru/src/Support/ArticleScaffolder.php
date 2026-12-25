@@ -26,7 +26,7 @@ class ArticleScaffolder
     {
         $this->scaffoldFrontend();
 
-        $relative = 'themes/'.$type->slug.'.css';
+        $relative = filled($type->theming_file) ? $type->theming_file : 'themes/'.$type->slug.'.css';
         $absolute = ArticleTheme::outputPath().'/'.$relative;
         $this->write($absolute, $this->scopedTheme('.minoru-article-type-'.$type->slug), false);
 

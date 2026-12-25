@@ -18,12 +18,18 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 use Laravel\Ai\AiServiceProvider;
 use Livewire\LivewireServiceProvider;
+use Minoru\Laravel\Articles\ArticleTypeRegistry;
 use Minoru\Laravel\Filament\MinoruPanelProvider;
 use Minoru\Laravel\Forms\FormRegistry;
 use Minoru\Laravel\MinoruServiceProvider;
+use Minoru\Laravel\Settings\SettingRegistry;
+use Minoru\Laravel\Tests\Fixtures\ArticleTypes\JournalType;
+use Minoru\Laravel\Tests\Fixtures\ArticleTypes\StudioNotesType;
 use Minoru\Laravel\Tests\Fixtures\Forms\CareerApplicationForm;
 use Minoru\Laravel\Tests\Fixtures\Forms\ContactForm;
 use Minoru\Laravel\Tests\Fixtures\Forms\GuardedForm;
+use Minoru\Laravel\Tests\Fixtures\Settings\PublicTaglineSetting;
+use Minoru\Laravel\Tests\Fixtures\Settings\SiteNameSetting;
 use Minoru\Laravel\Tests\Fixtures\User;
 use Orchestra\Testbench\TestCase as Orchestra;
 
@@ -66,6 +72,16 @@ abstract class TestCase extends Orchestra
             CareerApplicationForm::class,
             GuardedForm::class,
         ]);
+        $app['config']->set('minoru.settings.classes', [
+            SiteNameSetting::class,
+            PublicTaglineSetting::class,
+        ]);
+        $app['config']->set('minoru.articles.types.classes', [
+            JournalType::class,
+            StudioNotesType::class,
+        ]);
+        $app['config']->set('minoru.settings.discover_in', sys_get_temp_dir().'/minoru-settings');
+        $app['config']->set('minoru.articles.types.discover_in', sys_get_temp_dir().'/minoru-article-types');
         $app['config']->set('minoru.forms.mail.queue', false);
         $app['config']->set('minoru.forms.mail.to', 'studio@example.test');
         $app['config']->set('minoru.forms.mail.from', 'forms@example.test');
@@ -101,5 +117,7 @@ abstract class TestCase extends Orchestra
         parent::setUp();
 
         $this->app->make(FormRegistry::class)->sync();
+        $this->app->make(SettingRegistry::class)->sync();
+        $this->app->make(ArticleTypeRegistry::class)->sync();
     }
 }

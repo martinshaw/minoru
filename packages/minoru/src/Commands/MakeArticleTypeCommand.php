@@ -3,7 +3,9 @@
 namespace Minoru\Laravel\Commands;
 
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
+use Minoru\Laravel\Articles\ArticleTypeRegistry;
 use Minoru\Laravel\Models\ArticleType;
 use Minoru\Laravel\Support\ArticleScaffolder;
 
@@ -11,27 +13,46 @@ class MakeArticleTypeCommand extends Command
 {
     protected $signature = 'minoru:make:article-type {name : Article type name}';
 
-    protected $description = 'Create an article type and scaffold its theming file';
+    protected $description = 'Scaffold an article type class and its theming file';
 
-    public function handle(ArticleScaffolder $scaffolder): int
+    public function handle(ArticleTypeRegistry $registry, ArticleScaffolder $scaffolder): int
     {
         $name = trim((string) $this->argument('name'));
-        $slug = ArticleType::uniqueSlug($name);
+        $class = Str::studly($name);
+        $slug = Str::slug($name) ?: 'type';
+        $namespace = trim((string) config('minoru.articles.types.discover_namespace'), '\\');
+        $directory = config('minoru.articles.types.discover_in');
+        $path = rtrim((string) $directory, '/').'/'.$class.'.php';
 
-        if (ArticleType::query()->where('name', $name)->exists()) {
-            $this->error("An article type named {$name} already exists.");
+        if (File::exists($path)) {
+            $this->error("Article type class already exists at {$path}");
 
             return self::FAILURE;
         }
 
-        $type = ArticleType::query()->create([
-            'name' => $name,
-            'slug' => $slug !== '' ? $slug : Str::slug($name),
-        ]);
+        File::ensureDirectoryExists($directory);
 
-        $path = $scaffolder->scaffoldTypeTheme($type);
+        File::put($path, str_replace(
+            ['{{ namespace }}', '{{ class }}', '{{ name }}', '{{ slug }}'],
+            [$namespace, $class, $name, $slug],
+            File::get(__DIR__.'/../../resources/stubs/article-type.stub.php'),
+        ));
+
+        require_once $path;
+        $registry->sync();
+
+        $type = ArticleType::query()->where('slug', $slug)->first();
+
+        if (! $type) {
+            $this->error("Article type {$slug} was not discovered after writing {$path}");
+
+            return self::FAILURE;
+        }
+
+        $theme = $scaffolder->scaffoldTypeTheme($type);
+        $this->info("Created article type {$slug} with theme {$theme}");
+
         $this->call('minoru:generate');
-        $this->info("Created article type {$type->slug} with theme {$path}");
 
         return self::SUCCESS;
     }

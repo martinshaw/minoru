@@ -1,6 +1,6 @@
 # Forms
 
-Forms are PHP classes. Minoru discovers them the same way Filament discovers pages: when at least one form class exists, **Forms** appears in the panel sidebar.
+Forms are PHP classes. Minoru discovers them the same way Filament discovers pages: when at least one form class exists, **Forms** appears in its own panel sidebar group.
 
 ```bash
 php artisan minoru:make:form StudioContact

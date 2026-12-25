@@ -23,6 +23,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Enums\RecordActionsPosition;
 use Filament\Tables\Table;
 use Illuminate\Support\Facades\Schema as SchemaFacade;
+use Minoru\Laravel\Articles\ArticleTypeRegistry;
 use Minoru\Laravel\Filament\Resources\Articles\Pages\CreateArticle;
 use Minoru\Laravel\Filament\Resources\Articles\Pages\EditArticle;
 use Minoru\Laravel\Filament\Resources\Articles\Pages\ListArticles;
@@ -84,7 +85,17 @@ class ArticleResource extends Resource
                 }),
             Select::make('article_type_id')
                 ->label('Type')
-                ->relationship('type', 'name')
+                ->relationship(
+                    'type',
+                    'name',
+                    fn ($query, ?Article $record) => $query->where(function ($query) use ($record): void {
+                        $query->whereIn('slug', app(ArticleTypeRegistry::class)->slugs());
+
+                        if ($record?->article_type_id) {
+                            $query->orWhere('id', $record->article_type_id);
+                        }
+                    }),
+                )
                 ->required()
                 ->searchable()
                 ->preload(),

@@ -167,6 +167,20 @@ it('keeps the panel behind a session login and sends clients to the feedback pag
         ->assertSee('Users')
         ->assertSee('client@northline.studio');
 
+    $this->actingAs($editor)
+        ->get('/client/forms')
+        ->assertOk()
+        ->assertSee('Forms')
+        ->assertSee('Articles')
+        ->assertSee('Settings')
+        ->assertSee('System');
+
+    $this->actingAs($editor)
+        ->get('/client/settings')
+        ->assertOk()
+        ->assertSee('Site tagline')
+        ->assertSee('site-tagline');
+
     $this->postJson('/minoru/forms/studio-contact/responses', [
         'name' => 'Ada',
         'email' => 'ada@example.test',
