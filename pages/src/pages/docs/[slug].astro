@@ -21,10 +21,22 @@ function escapeHtml(value: string) {
         .replaceAll('>', '&gt;');
 }
 
+const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+
+function hrefFor(target: string) {
+    if (/^(https?:|mailto:|#)/.test(target)) {
+        return escapeHtml(target);
+    }
+
+    const file = target.replace(/^\.\//, '').replace(/\.md$/, '');
+    return escapeHtml(`${base}docs/${file}/`);
+}
+
 function inline(value: string) {
     return escapeHtml(value)
         .replace(/`([^`]+)`/g, '<code>$1</code>')
-        .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+        .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+        .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_match, label, target) => `<a href="${hrefFor(target)}">${label}</a>`);
 }
 
 function render(source: string) {
@@ -49,6 +61,7 @@ function renderBlocks(source: string) {
     const lines = source.split('\n');
     let html = '';
     let list: string[] = [];
+    let table: string[][] = [];
 
     const flushList = () => {
         if (list.length === 0) {
@@ -59,13 +72,40 @@ function renderBlocks(source: string) {
         list = [];
     };
 
+    const flushTable = () => {
+        if (table.length === 0) {
+            return;
+        }
+
+        const [header, ...rows] = table;
+        html += '<table><thead><tr>';
+        html += header.map((cell) => `<th>${inline(cell)}</th>`).join('');
+        html += '</tr></thead><tbody>';
+        html += rows.map((row) => `<tr>${row.map((cell) => `<td>${inline(cell)}</td>`).join('')}</tr>`).join('');
+        html += '</tbody></table>';
+        table = [];
+    };
+
     for (const line of lines) {
         if (line.startsWith('- ')) {
+            flushTable();
             list.push(line.slice(2));
             continue;
         }
 
         flushList();
+
+        if (line.startsWith('| ')) {
+            const cells = line.split('|').slice(1, -1).map((cell) => cell.trim());
+            if (cells.every((cell) => /^:?-+:?$/.test(cell))) {
+                continue;
+            }
+
+            table.push(cells);
+            continue;
+        }
+
+        flushTable();
 
         if (line.startsWith('### ')) {
             html += `<h3>${inline(line.slice(4))}</h3>`;
@@ -73,14 +113,13 @@ function renderBlocks(source: string) {
             html += `<h2>${inline(line.slice(3))}</h2>`;
         } else if (line.startsWith('# ')) {
             html += `<h1>${inline(line.slice(2))}</h1>`;
-        } else if (line.startsWith('| ')) {
-            html += `<p>${inline(line)}</p>`;
         } else if (line.trim() !== '') {
             html += `<p>${inline(line)}</p>`;
         }
     }
 
     flushList();
+    flushTable();
 
     return html;
 }
