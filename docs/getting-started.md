@@ -23,7 +23,7 @@ Create a panel user:
 php artisan make:filament-user
 ```
 
-Then open `/minoru`.
+Then open `/client`.
 
 ## Next steps
 

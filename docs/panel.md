@@ -1,6 +1,6 @@
 # Panel and authentication
 
-Minoru registers a Filament panel. The panel path and login mode live in `config/minoru.php`.
+Minoru registers a Filament panel. The default panel path is `/client`. Form API routes stay under `/minoru/forms`. The panel path and login mode live in `config/minoru.php`.
 
 ## Filament login
 

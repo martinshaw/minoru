@@ -32,7 +32,7 @@ npm run build
 php artisan serve
 ```
 
-Panel: `/minoru`  
+Panel: `/client`  
 Editor: `editor@northline.studio` / `password`  
 Client: `client@northline.studio` / `password`
 

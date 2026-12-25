@@ -25,7 +25,7 @@ class MinoruPanel
 
         $panel
             ->id(config('minoru.panel.id', 'minoru'))
-            ->path(config('minoru.panel.path', 'minoru'))
+            ->path(config('minoru.panel.path', 'client'))
             ->authGuard(config('minoru.panel.auth_guard', 'web'))
             ->brandName(static::brandName())
             ->resources([
