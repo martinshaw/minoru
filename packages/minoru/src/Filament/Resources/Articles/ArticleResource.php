@@ -83,23 +83,13 @@ class ArticleResource extends Resource
                 ->disabled()
                 ->dehydrated()
                 ->visible(fn (?Article $record): bool => filled($record?->theming_file)),
-            Section::make('SEO')->schema([
-                TextInput::make('seo.title')->label('Title'),
-                Textarea::make('seo.description')->label('Description')->rows(3),
-                TextInput::make('seo.keywords')->label('Keywords'),
-            ]),
-            Toggle::make('html_source')
-                ->label('Edit HTML source')
-                ->live()
-                ->afterStateUpdated(function (mixed $state, Get $get, Set $set): void {
-                    if ($state) {
-                        $set('html', ArticleHtml::toHtml($get('content')));
-
-                        return;
-                    }
-
-                    $set('content', (string) $get('html'));
-                }),
+            Section::make('SEO')
+                ->columnSpanFull()
+                ->schema([
+                    TextInput::make('seo.title')->label('Title')->columnSpanFull(),
+                    Textarea::make('seo.description')->label('Description')->rows(3)->columnSpanFull(),
+                    TextInput::make('seo.keywords')->label('Keywords')->columnSpanFull(),
+                ]),
             RichEditor::make('content')
                 ->columnSpanFull()
                 ->minHeight('28rem')
@@ -113,6 +103,18 @@ class ArticleResource extends Resource
                     $component->state(ArticleHtml::toHtml($record?->content ?? ''));
                 })
                 ->visible(fn (Get $get): bool => (bool) $get('html_source')),
+            Toggle::make('html_source')
+                ->label('Edit HTML source')
+                ->live()
+                ->afterStateUpdated(function (mixed $state, Get $get, Set $set): void {
+                    if ($state) {
+                        $set('html', ArticleHtml::toHtml($get('content')));
+
+                        return;
+                    }
+
+                    $set('content', (string) $get('html'));
+                }),
             Toggle::make('generate_theme')
                 ->label('Scaffold an article theming file')
                 ->dehydrated(false)

@@ -23,7 +23,7 @@ Each save stores a plain-text copy of the HTML for search and SEO. The panel doe
 
 ## Editor
 
-The article form uses a large rich editor. **Edit HTML source** swaps the editor for the HTML. SEO fields are editable. **Generate SEO** asks Laravel AI for a title, description, and keywords from the article name and stored text.
+The article form uses a large rich editor. **Edit HTML source** sits below the editor and swaps it for the HTML. The SEO section is full width. SEO fields are editable. **Generate SEO** asks Laravel AI for a title, description, and keywords from the article name and stored text.
 
 Configure generation in `config/minoru.php`:
 
