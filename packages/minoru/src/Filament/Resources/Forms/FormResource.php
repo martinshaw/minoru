@@ -9,6 +9,8 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Database\Eloquent\Model;
 use Minoru\Laravel\Filament\Resources\Forms\Pages\ListForms;
 use Minoru\Laravel\Filament\Resources\Forms\Pages\ViewForm;
 use Minoru\Laravel\Filament\Resources\Forms\RelationManagers\ResponsesRelationManager;
@@ -26,6 +28,15 @@ class FormResource extends Resource
     protected static ?string $modelLabel = 'Form';
 
     protected static ?string $recordTitleAttribute = 'name';
+
+    public static function getRecordTitle(?Model $record): string|Htmlable|null
+    {
+        if (! $record instanceof Form) {
+            return parent::getRecordTitle($record);
+        }
+
+        return $record->definition()->title();
+    }
 
     public static function shouldRegisterNavigation(): bool
     {

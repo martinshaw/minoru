@@ -5,6 +5,7 @@ use Minoru\Laravel\Forms\FormDefinition;
 use Minoru\Laravel\Forms\FormRegistry;
 use Minoru\Laravel\Models\Form;
 use Minoru\Laravel\Tests\Fixtures\Forms\ContactForm;
+use Minoru\Laravel\Tests\Fixtures\User;
 
 it('discovers configured form classes and syncs them', function () {
     expect(app(FormRegistry::class)->hasForms())->toBeTrue()
@@ -44,3 +45,43 @@ it('persists client overrides for editable values', function () {
     expect($resolved->title())->toBe('Studio contact')
         ->and($resolved->description())->toBe('');
 });
+
+it('uses the form title in the view page title and breadcrumb', function () {
+    $user = User::query()->create([
+        'name' => 'Editor',
+        'email' => 'editor@example.test',
+        'password' => 'password',
+        'panel' => true,
+    ]);
+
+    $contact = Form::query()->where('name', 'contact')->firstOrFail();
+
+    expect(FormResource::getRecordTitle($contact))->toBe('Contact');
+
+    $page = $this->actingAs($user)->get('/minoru/forms/contact');
+    $page->assertOk()
+        ->assertSee('View Contact', false);
+
+    expect(formPanelBreadcrumb($page->getContent()))->toBe('Forms Contact View')
+        ->and($page->getContent())->toContain('href="http://localhost/minoru/forms/contact"');
+
+    FormDefinition::forClass(ContactForm::class)->saveOverrides([
+        'title' => 'Studio contact',
+    ]);
+    app()->forgetInstance(FormRegistry::class);
+
+    expect(FormResource::getRecordTitle($contact->fresh()))->toBe('Studio contact');
+
+    $updated = $this->actingAs($user)->get('/minoru/forms/contact');
+    $updated->assertOk()
+        ->assertSee('View Studio contact', false);
+
+    expect(formPanelBreadcrumb($updated->getContent()))->toBe('Forms Studio contact View');
+});
+
+function formPanelBreadcrumb(string $html): string
+{
+    preg_match('/<nav\s+class="fi-breadcrumbs".*?<\/nav>/s', $html, $match);
+
+    return trim(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags($match[0] ?? ''))));
+}
