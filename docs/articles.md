@@ -123,11 +123,16 @@ Search matches the name and the stored text.
 ## Components and hooks
 
 ```tsx
-<MinoruArticleSet type="journal" limit={6} initial={articles} />
+<MinoruArticleSet type="journal" limit={6} initial={articles} hrefFor={(article) => `/blog/${article.slug}`} />
+<MinoruArticleSet initial={articles}>
+  {(article) => <a href={`/blog/${article.slug}`}>{article.name}</a>}
+</MinoruArticleSet>
 <MinoruArticleMeta slug="opening-note" initial={meta} />
 <MinoruArticleContent slug="opening-note" initial={content} />
 <MinoruArticle slug="opening-note" initial={article} />
 ```
+
+`MinoruArticleSet` renders each article with its name and description. `hrefFor` turns the name into a link. Pass a function child to render the current article yourself. The child replaces the default markup.
 
 Hooks are `useMinoruArticleSet`, `useMinoruArticle`, `useMinoruArticleMeta`, and `useMinoruArticleContent`. Pass server-loaded JSON as initial data so the first render, including SSR, does not need `window`. Hooks fetch only when initial data is absent.
 
