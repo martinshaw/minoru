@@ -42,9 +42,15 @@ export default function StudioLayout({ children }: { children: ReactNode }) {
                                 Panel
                             </a>
                         ) : null}
-                        <Link href={auth.user ? '/feedback' : '/login'} className="rounded-full bg-[#1c1915] px-4 py-2 text-[#f4efe6]">
-                            {auth.user ? 'Client area' : 'Client login'}
-                        </Link>
+                        {auth.user ? (
+                            <a href="/feedback" className="rounded-full bg-[#1c1915] px-4 py-2 text-[#f4efe6]">
+                                Client area
+                            </a>
+                        ) : (
+                            <Link href="/login" className="rounded-full bg-[#1c1915] px-4 py-2 text-[#f4efe6]">
+                                Client login
+                            </Link>
+                        )}
                     </nav>
                 </div>
             </header>
