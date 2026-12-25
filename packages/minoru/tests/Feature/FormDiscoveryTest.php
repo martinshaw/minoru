@@ -5,6 +5,7 @@ use Minoru\Laravel\Forms\FormDefinition;
 use Minoru\Laravel\Forms\FormRegistry;
 use Minoru\Laravel\Models\Form;
 use Minoru\Laravel\Tests\Fixtures\Forms\ContactForm;
+use Minoru\Laravel\Tests\Fixtures\User;
 
 it('discovers configured form classes and syncs them', function () {
     expect(app(FormRegistry::class)->hasForms())->toBeTrue()
@@ -26,6 +27,22 @@ it('infers defaults from the form class', function () {
         ->and($definition->description())->toBe('')
         ->and($definition->canCreateResponse())->toBeTrue()
         ->and($definition->authGuards())->toBe([]);
+});
+
+it('shows form definition fields without the section preamble', function () {
+    $user = User::query()->create([
+        'name' => 'Editor',
+        'email' => 'editor@example.test',
+        'password' => 'password',
+        'panel' => true,
+    ]);
+
+    $this->actingAs($user)
+        ->get('/minoru/forms/contact')
+        ->assertOk()
+        ->assertSee('Title')
+        ->assertDontSee('Form definition')
+        ->assertDontSee('These values come from the form class. Editable fields can be changed here.');
 });
 
 it('persists client overrides for editable values', function () {

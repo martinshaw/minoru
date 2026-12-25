@@ -4,6 +4,7 @@ use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
+use Minoru\Laravel\Forms\FormRegistry;
 use Minoru\Laravel\Mail\FormResponseCreatedMail;
 use Minoru\Laravel\Models\FormResponse;
 
@@ -114,4 +115,18 @@ it('keeps the panel behind a session login and sends clients to the client area'
     $this->actingAs($editor)
         ->get('/client')
         ->assertOk();
+});
+
+it('shows form definition fields without the section preamble', function () {
+    app(FormRegistry::class)->sync();
+
+    $editor = User::query()->where('email', 'editor@northline.studio')->first()
+        ?? User::factory()->create(['is_panel' => true]);
+
+    $this->actingAs($editor)
+        ->get('/minoru/forms/studio-contact')
+        ->assertOk()
+        ->assertSee('Title')
+        ->assertDontSee('Form definition')
+        ->assertDontSee('These values come from the form class. Editable fields can be changed here.');
 });

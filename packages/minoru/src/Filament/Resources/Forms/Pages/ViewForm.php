@@ -60,8 +60,7 @@ class ViewForm extends ViewRecord
         return $schema
             ->statePath('settings')
             ->components([
-                Section::make('Form definition')
-                    ->description('These values come from the form class. Editable fields can be changed here.')
+                Section::make()
                     ->components([
                         TextInput::make('name')
                             ->disabled()
