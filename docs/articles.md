@@ -131,4 +131,6 @@ Search matches the name and the stored text.
 
 Hooks are `useMinoruArticleSet`, `useMinoruArticle`, `useMinoruArticleMeta`, and `useMinoruArticleContent`. Pass server-loaded JSON as initial data so the first render, including SSR, does not need `window`. Hooks fetch only when initial data is absent.
 
+`MinoruArticle::search()`, `find()`, `related()`, and `sameTags()` return those payloads. See [PHP models, support classes, and facades](php.md).
+
 The example journal passes article payloads from its controllers and enables Inertia SSR. Import `themes/base.css` and `themes/articles.css` in the app stylesheet so article lists pick up the base layout. Article pages also inject the resolved theme CSS from the content payload.

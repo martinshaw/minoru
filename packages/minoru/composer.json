@@ -43,6 +43,8 @@
                 "Minoru\\Laravel\\Filament\\MinoruPanelProvider"
             ],
             "aliases": {
+                "MinoruArticle": "Minoru\\Laravel\\Facades\\MinoruArticle",
+                "MinoruForm": "Minoru\\Laravel\\Facades\\MinoruForm",
                 "MinoruSetting": "Minoru\\Laravel\\Facades\\MinoruSetting"
             }
         }

@@ -117,6 +117,27 @@ await form.create();
 
 Pass server-loaded JSON as initial data so the first render, including SSR, does not need `window`. Hooks fetch only when that initial data is absent. Details: [Frontend hooks](docs/frontend.md).
 
+## PHP API
+
+Controllers can use the Eloquent models, the support classes, or the facades.
+
+| Layer | Classes |
+| --- | --- |
+| Models | `Form`, `FormResponse`, `FormSetting`, `ArticleType`, `Article`, `ArticleTag` |
+| Support | `ArticleQuery`, `ArticlePresenter`, `ArticleReader`, `FormReader`, `ResponseWriter`, `Lifecycle` |
+| Facades | `MinoruArticle`, `MinoruForm` |
+
+```php
+use Minoru\Laravel\Facades\MinoruArticle;
+use Minoru\Laravel\Facades\MinoruForm;
+
+$articles = MinoruArticle::search(['type' => 'journal', 'tag' => 'process', 'limit' => 6]);
+$article = MinoruArticle::findOrFail('opening-note');
+$form = MinoruForm::findOrFail('studio-contact');
+```
+
+`MinoruArticle` returns published payloads for the article components and hooks. `MinoruForm` returns form definitions and stored responses for the form hooks. Details: [PHP models, support classes, and facades](docs/php.md).
+
 ## Documentation
 
 | Guide | File |
@@ -131,6 +152,7 @@ Pass server-loaded JSON as initial data so the first render, including SSR, does
 | File uploads | [docs/files.md](docs/files.md) |
 | Articles | [docs/articles.md](docs/articles.md) |
 | Frontend hooks | [docs/frontend.md](docs/frontend.md) |
+| PHP models, support classes, and facades | [docs/php.md](docs/php.md) |
 | Example application | [docs/example.md](docs/example.md) |
 
 ## Example application

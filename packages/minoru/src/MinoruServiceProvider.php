@@ -16,6 +16,8 @@ use Minoru\Laravel\Commands\MakeArticleTagCommand;
 use Minoru\Laravel\Commands\MakeArticleTypeCommand;
 use Minoru\Laravel\Commands\MakeFormCommand;
 use Minoru\Laravel\Commands\MakeSettingCommand;
+use Minoru\Laravel\Facades\MinoruArticle;
+use Minoru\Laravel\Facades\MinoruForm;
 use Minoru\Laravel\Facades\MinoruSetting;
 use Minoru\Laravel\Forms\FormDiscovery;
 use Minoru\Laravel\Forms\FormRegistry;
@@ -25,10 +27,12 @@ use Minoru\Laravel\Settings\SettingManager;
 use Minoru\Laravel\Settings\SettingRegistry;
 use Minoru\Laravel\Support\ArticlePresenter;
 use Minoru\Laravel\Support\ArticleQuery;
+use Minoru\Laravel\Support\ArticleReader;
 use Minoru\Laravel\Support\ArticleScaffolder;
 use Minoru\Laravel\Support\ArticleSeoGenerator;
 use Minoru\Laravel\Support\FormFileStore;
 use Minoru\Laravel\Support\FormMailer;
+use Minoru\Laravel\Support\FormReader;
 use Minoru\Laravel\Support\Lifecycle;
 use Minoru\Laravel\Support\ResponseWriter;
 
@@ -47,6 +51,8 @@ class MinoruServiceProvider extends ServiceProvider
         $this->app->singleton(ResponseWriter::class);
         $this->app->singleton(ArticleQuery::class);
         $this->app->singleton(ArticlePresenter::class);
+        $this->app->singleton(ArticleReader::class);
+        $this->app->singleton(FormReader::class);
         $this->app->singleton(ArticleScaffolder::class);
         $this->app->singleton(ArticleSeoGenerator::class);
         $this->app->singleton(SettingDiscovery::class);
@@ -55,7 +61,10 @@ class MinoruServiceProvider extends ServiceProvider
         $this->app->singleton(ArticleTypeDiscovery::class);
         $this->app->singleton(ArticleTypeRegistry::class);
 
-        AliasLoader::getInstance()->alias('MinoruSetting', MinoruSetting::class);
+        $aliases = AliasLoader::getInstance();
+        $aliases->alias('MinoruArticle', MinoruArticle::class);
+        $aliases->alias('MinoruForm', MinoruForm::class);
+        $aliases->alias('MinoruSetting', MinoruSetting::class);
     }
 
     public function boot(): void

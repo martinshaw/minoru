@@ -64,3 +64,5 @@ Responses are available under `/minoru/forms/{form}`:
 - `GET|PATCH|DELETE /{form}/responses/{response}`
 
 Create and update accept Laravel precognition. Create accepts an `Idempotency-Key` header.
+
+`MinoruForm::findOrFail($name)` returns the same definition for an Inertia page. `Form`, `FormResponse`, and `FormSetting` are the Eloquent models. See [PHP models, support classes, and facades](php.md).
