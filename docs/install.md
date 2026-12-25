@@ -4,7 +4,7 @@
 
 It asks for:
 
-- Panel path, default `minoru`
+- Panel path, default `client`
 - Authentication UI: Filament login, or the application's own login route
 - Auth guard
 - Application login URL, when application authentication is selected

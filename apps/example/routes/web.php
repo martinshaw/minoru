@@ -11,8 +11,8 @@ Route::get('/about', [StudioController::class, 'about'])->name('about');
 Route::get('/contact', [StudioController::class, 'contact'])->name('contact');
 
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::get('/client', [StudioController::class, 'client'])->name('client');
-    Route::redirect('dashboard', '/client')->name('dashboard');
+    Route::get('/feedback', [StudioController::class, 'client'])->name('client');
+    Route::redirect('dashboard', '/feedback')->name('dashboard');
 });
 
 require __DIR__.'/settings.php';

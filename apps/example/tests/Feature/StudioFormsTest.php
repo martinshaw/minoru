@@ -96,10 +96,10 @@ it('renders the studio pages', function () {
     $this->get('/careers')->assertOk();
 });
 
-it('keeps the panel behind a session login and sends clients to the client area', function () {
-    $this->get('/minoru/forms')->assertRedirect('/minoru/login');
+it('keeps the panel behind a session login and sends clients to the feedback page', function () {
+    $this->get('/client/forms')->assertRedirect('/client/login');
 
-    $login = $this->get('/minoru/login');
+    $login = $this->get('/client/login');
     $login->assertOk();
     expect($login->headers->getCookies())->not->toBeEmpty()
         ->and($login->getContent())->not->toContain('name="csrf-token" content=""');
@@ -108,10 +108,18 @@ it('keeps the panel behind a session login and sends clients to the client area'
         ?? User::factory()->create(['is_panel' => true]);
 
     $this->actingAs($editor)
-        ->get('/minoru/forms')
+        ->get('/client/forms')
         ->assertOk();
 
     $this->actingAs($editor)
-        ->get('/client')
+        ->get('/feedback')
         ->assertOk();
+
+    $this->postJson('/minoru/forms/studio-contact/responses', [
+        'name' => 'Ada',
+        'email' => 'ada@example.test',
+        'topic' => 'general',
+        'message' => 'Still on the API path',
+        'subscribe' => false,
+    ])->assertCreated();
 });
