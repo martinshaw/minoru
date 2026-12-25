@@ -1,5 +1,7 @@
 ---
-const { title } = Astro.props;
+import '../styles/site.css';
+
+const { title, current } = Astro.props;
 const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
 const links = [
     ['getting-started', 'Getting started'],
@@ -12,6 +14,7 @@ const links = [
     ['articles', 'Articles'],
     ['frontend', 'Frontend'],
     ['php', 'PHP API'],
+    ['settings', 'Settings'],
     ['example', 'Example'],
 ];
 ---
@@ -20,29 +23,40 @@ const links = [
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width" />
         <title>{title} · Minoru</title>
-        <style>
-            body { margin: 0; font-family: Georgia, serif; background: #f4efe6; color: #1c1915; }
-            header, main { max-width: 960px; margin: 0 auto; padding: 24px; }
-            nav { display: flex; flex-wrap: wrap; gap: 12px; font-family: sans-serif; font-size: 14px; }
-            a { color: inherit; }
-            article { background: white; padding: 28px; border-radius: 16px; line-height: 1.6; }
-            pre { overflow: auto; background: #1c1915; color: #f4efe6; padding: 16px; border-radius: 12px; }
-            code { font-family: ui-monospace, monospace; }
-            table { width: 100%; border-collapse: collapse; margin: 16px 0; }
-            th, td { border-bottom: 1px solid #e4d8c8; padding: 8px; text-align: left; vertical-align: top; }
-        </style>
     </head>
     <body>
-        <header>
-            <p><a href={base}>Minoru</a></p>
-            <nav>
-                {links.map(([slug, label]) => <a href={`${base}docs/${slug}/`}>{label}</a>)}
-            </nav>
-        </header>
-        <main>
-            <article>
-                <slot />
-            </article>
-        </main>
+        <div class="shell">
+            <header>
+                <p class="mark"><a href={base}>Minoru</a></p>
+                <nav class="docs-nav">
+                    {links.map(([slug, label]) => (
+                        <a href={`${base}docs/${slug}/`} aria-current={current === slug ? 'page' : undefined}>{label}</a>
+                    ))}
+                </nav>
+            </header>
+            <main>
+                <article>
+                    <slot />
+                </article>
+            </main>
+        </div>
+        <script>
+            document.querySelectorAll('[data-copy-code]').forEach((button) => {
+                button.addEventListener('click', async () => {
+                    const code = button.closest('.code-block')?.querySelector('code')?.textContent ?? '';
+
+                    try {
+                        await navigator.clipboard.writeText(code);
+                        button.textContent = 'Copied';
+                    } catch {
+                        button.textContent = 'Copy failed';
+                    }
+
+                    window.setTimeout(() => {
+                        button.textContent = 'Copy';
+                    }, 1400);
+                });
+            });
+        </script>
     </body>
 </html>

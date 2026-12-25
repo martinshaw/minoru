@@ -1,7 +1,20 @@
 ---
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { codeToHtml } from 'shiki';
 import Docs from '../../layouts/Docs.astro';
+
+const languageNames: Record<string, string> = {
+    bash: 'bash',
+    sh: 'bash',
+    php: 'php',
+    json: 'json',
+    css: 'css',
+    ts: 'typescript',
+    tsx: 'tsx',
+    js: 'javascript',
+    jsx: 'jsx',
+};
 
 export function getStaticPaths() {
     const directory = join(process.cwd(), 'src/doc-source');
@@ -39,20 +52,33 @@ function inline(value: string) {
         .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_match, label, target) => `<a href="${hrefFor(target)}">${label}</a>`);
 }
 
-function render(source: string) {
-    const parts = source.split(/```[\w]*\n/);
+async function highlightCode(code: string, language: string) {
+    const mapped = languageNames[language] ?? 'text';
+
+    try {
+        return await codeToHtml(code, {
+            lang: mapped,
+            theme: 'github-dark',
+        });
+    } catch {
+        return `<pre><code>${escapeHtml(code)}</code></pre>`;
+    }
+}
+
+async function render(source: string) {
+    const pattern = /```([\w-]*)\n([\s\S]*?)```/g;
     let html = '';
+    let cursor = 0;
 
-    parts.forEach((part, index) => {
-        if (index % 2 === 1) {
-            const [code, ...rest] = part.split('```');
-            html += `<pre><code>${escapeHtml(code.trimEnd())}</code></pre>`;
-            html += renderBlocks(rest.join('```'));
-            return;
-        }
+    for (const match of source.matchAll(pattern)) {
+        html += renderBlocks(source.slice(cursor, match.index));
+        const language = match[1] || 'text';
+        const code = match[2].replace(/\n$/, '');
+        html += `<figure class="code-block"><div class="code-toolbar"><span>${escapeHtml(language)}</span><button type="button" data-copy-code>Copy</button></div>${await highlightCode(code, language)}</figure>`;
+        cursor = (match.index ?? 0) + match[0].length;
+    }
 
-        html += renderBlocks(part);
-    });
+    html += renderBlocks(source.slice(cursor));
 
     return html;
 }
@@ -124,6 +150,6 @@ function renderBlocks(source: string) {
     return html;
 }
 ---
-<Docs title={title}>
-    <Fragment set:html={render(markdown)} />
+<Docs title={title} current={slug}>
+    <Fragment set:html={await render(markdown)} />
 </Docs>
