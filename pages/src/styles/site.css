@@ -241,12 +241,6 @@ th {
     border-bottom: 1px solid var(--line);
 }
 
-.note {
-    margin: 28px 0 0;
-    color: var(--muted);
-    font-size: 13px;
-}
-
 @media (max-width: 640px) {
     .home { padding-top: 48px; align-content: start; }
     .docs-nav { gap: 8px 12px; }
