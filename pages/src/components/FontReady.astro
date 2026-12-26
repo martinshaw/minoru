@@ -1,0 +1,25 @@
+<script is:inline>
+    (function () {
+        var root = document.documentElement;
+
+        var reveal = function () {
+            root.classList.add('fonts-ready');
+        };
+
+        if (!document.fonts) {
+            reveal();
+            return;
+        }
+
+        var timer = window.setTimeout(reveal, 1600);
+
+        Promise.all([
+            document.fonts.load('500 1em Syne'),
+            document.fonts.load('600 1em Syne'),
+            document.fonts.load('400 1em "Nineties Headliner"'),
+        ]).then(function () {
+            window.clearTimeout(timer);
+            reveal();
+        }).catch(reveal);
+    })();
+</script>

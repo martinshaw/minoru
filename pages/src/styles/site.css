@@ -1,9 +1,18 @@
 @font-face {
     font-family: Syne;
-    src: url("/minoru/fonts/Syne.ttf") format("truetype");
+    src: url("/minoru/fonts/Syne.woff2") format("woff2"),
+        url("/minoru/fonts/Syne.ttf") format("truetype");
     font-weight: 400 800;
     font-style: normal;
-    font-display: swap;
+    font-display: block;
+}
+
+body {
+    opacity: 0;
+}
+
+html.fonts-ready body {
+    opacity: 1;
 }
 
 @font-face {
