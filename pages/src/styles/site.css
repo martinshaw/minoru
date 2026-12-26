@@ -86,15 +86,18 @@ article h1 {
 
 article h2 {
     margin: 40px 0 10px;
-    font-size: 22px;
-    font-weight: 700;
-    letter-spacing: -0.03em;
+    font-family: "Nineties Headliner", Syne, sans-serif;
+    font-size: 28px;
+    font-weight: 400;
+    letter-spacing: 0.01em;
 }
 
 article h3 {
     margin: 28px 0 8px;
-    font-size: 16px;
-    letter-spacing: -0.02em;
+    font-family: "Nineties Headliner", Syne, sans-serif;
+    font-size: 20px;
+    font-weight: 400;
+    letter-spacing: 0.01em;
 }
 
 article p,
