@@ -12,7 +12,7 @@ class Lifecycle
     {
         $result = ($definition->class)::{$hook}($response);
 
-        event(new FormResponseLifecycle($definition->name(), $hook, $response));
+        event(new FormResponseLifecycle($definition->slug(), $hook, $response));
 
         return $result === false;
     }
@@ -21,6 +21,6 @@ class Lifecycle
     {
         ($definition->class)::{$hook}($response);
 
-        event(new FormResponseLifecycle($definition->name(), $hook, $response));
+        event(new FormResponseLifecycle($definition->slug(), $hook, $response));
     }
 }

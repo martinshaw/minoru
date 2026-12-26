@@ -5,6 +5,7 @@ namespace Minoru\Laravel\Forms;
 use Illuminate\Support\Str;
 use Minoru\Laravel\Models\FormResponse;
 use Minoru\Laravel\Models\FormSetting;
+use ReflectionMethod;
 
 class FormDefinition
 {
@@ -32,14 +33,15 @@ class FormDefinition
     /**
      * @param  class-string<Form>  $class
      */
-    public static function rawName(string $class): string
+    public static function rawSlug(string $class): string
     {
-        $value = $class::name();
+        $value = $class::slug();
 
         if ($value instanceof EditableValue) {
-            $override = self::override(self::fallbackName($class), 'name');
+            $override = self::override(self::fallbackSlug($class), 'slug')
+                ?? self::override(self::fallbackSlug($class), 'name');
 
-            return (string) ($override ?? $value->default ?? self::fallbackName($class));
+            return (string) ($override ?? $value->default ?? self::fallbackSlug($class));
         }
 
         return (string) $value;
@@ -48,14 +50,29 @@ class FormDefinition
     /**
      * @param  class-string<Form>  $class
      */
-    public static function fallbackName(string $class): string
+    public static function fallbackSlug(string $class): string
     {
         return Str::kebab(Str::replaceLast('Form', '', class_basename($class)));
+    }
+
+    public function slug(): string
+    {
+        return (string) $this->resolved['slug'];
     }
 
     public function name(): string
     {
         return (string) $this->resolved['name'];
+    }
+
+    public function singularName(): string
+    {
+        return (string) $this->resolved['singularName'];
+    }
+
+    public function pluralName(): string
+    {
+        return (string) $this->resolved['pluralName'];
     }
 
     public function title(): string
@@ -121,17 +138,31 @@ class FormDefinition
 
     public function isEditable(string $key): bool
     {
-        $method = $key;
+        if ($key === 'name' && $this->aliasesSingularName()) {
+            return $this->isEditable('singularName');
+        }
 
-        if (! method_exists($this->class, $method)) {
+        if ($key === 'title' && $this->aliasesName()) {
+            return $this->isEditable('name');
+        }
+
+        if (! method_exists($this->class, $key)) {
             return false;
         }
 
-        return ($this->class)::{$method}() instanceof EditableValue;
+        return ($this->class)::{$key}() instanceof EditableValue;
     }
 
     public function editableType(string $key): ?string
     {
+        if ($key === 'name' && $this->aliasesSingularName()) {
+            return $this->editableType('singularName');
+        }
+
+        if ($key === 'title' && $this->aliasesName()) {
+            return $this->editableType('name');
+        }
+
         $value = ($this->class)::{$key}();
 
         return $value instanceof EditableValue ? $value->type : null;
@@ -144,7 +175,7 @@ class FormDefinition
     {
         $attributes = [];
 
-        foreach (['title', 'description', 'canCreateResponse', 'authGuards', 'responseTableColumns'] as $key) {
+        foreach (['slug', 'singularName', 'pluralName', 'name', 'title', 'description', 'canCreateResponse', 'authGuards', 'responseTableColumns'] as $key) {
             if ($this->isEditable($key)) {
                 $attributes[$key] = $this->resolved[$key];
             }
@@ -160,8 +191,12 @@ class FormDefinition
                 continue;
             }
 
+            if (($key === 'name' && $this->aliasesSingularName()) || ($key === 'title' && $this->aliasesName())) {
+                continue;
+            }
+
             FormSetting::query()->updateOrCreate(
-                ['form_name' => $this->name(), 'key' => $key],
+                ['form_name' => $this->slug(), 'key' => $key],
                 ['value' => $value],
             );
         }
@@ -232,7 +267,10 @@ class FormDefinition
     public function toFrontend(): array
     {
         return [
+            'slug' => $this->slug(),
             'name' => $this->name(),
+            'singularName' => $this->singularName(),
+            'pluralName' => $this->pluralName(),
             'title' => $this->title(),
             'description' => $this->description(),
             'canCreateResponse' => $this->canCreateResponse(),
@@ -253,36 +291,112 @@ class FormDefinition
      */
     protected function resolveAll(): array
     {
-        $name = self::rawName($this->class);
+        $slug = self::rawSlug($this->class);
+        $singular = $this->resolveSingularName($slug);
+        $plural = $this->resolvePluralName($slug, $singular);
+        $name = $this->aliasesSingularName()
+            ? $singular
+            : $this->resolveLabel('name', $slug, $singular);
+        $title = $this->aliasesName()
+            ? $name
+            : $this->resolveLabel('title', $slug, $name);
 
         return [
+            'slug' => $slug,
             'name' => $name,
-            'title' => $this->resolveValue('title', $name),
-            'description' => $this->resolveValue('description', $name),
-            'canCreateResponse' => $this->resolveValue('canCreateResponse', $name),
-            'authGuards' => $this->resolveValue('authGuards', $name),
-            'responseTableColumns' => $this->resolveValue('responseTableColumns', $name),
+            'singularName' => $singular,
+            'pluralName' => $plural,
+            'title' => $title,
+            'description' => $this->resolveValue('description', $slug),
+            'canCreateResponse' => $this->resolveValue('canCreateResponse', $slug),
+            'authGuards' => $this->resolveValue('authGuards', $slug),
+            'responseTableColumns' => $this->resolveValue('responseTableColumns', $slug),
         ];
     }
 
-    protected function resolveValue(string $key, string $name): mixed
+    protected function resolveSingularName(string $slug): string
     {
-        $value = ($this->class)::{$key}();
+        $fallback = Str::headline(Str::replaceLast('Form', '', class_basename($this->class)));
+        $value = $this->resolveLabel('singularName', $slug, $fallback);
 
-        if ($value instanceof EditableValue) {
-            $override = self::override($name, $key);
+        if (($this->class)::singularName() instanceof EditableValue && $this->override($slug, 'singularName') === null) {
+            $legacy = $this->override($slug, 'title') ?? $this->override($slug, 'name');
 
-            return $override ?? $value->default;
-        }
-
-        if ($key === 'title' && ($value === null || $value === '')) {
-            return Str::headline(str_replace('-', ' ', $name));
+            if (is_string($legacy) && $legacy !== '' && ! $this->looksLikeSlug($legacy)) {
+                return $legacy;
+            }
         }
 
         return $value;
     }
 
-    protected static function override(string $name, string $key): mixed
+    protected function resolvePluralName(string $slug, string $singular): string
+    {
+        $override = $this->override($slug, 'pluralName');
+
+        if (is_string($override) && $override !== '') {
+            return $override;
+        }
+
+        if ($this->methodDeclaredOn($this->class, 'pluralName') !== Form::class) {
+            return $this->resolveLabel('pluralName', $slug, Str::plural($singular));
+        }
+
+        return Str::plural($singular);
+    }
+
+    protected function resolveLabel(string $key, string $slug, string $fallback): string
+    {
+        $value = ($this->class)::{$key}();
+
+        if ($value instanceof EditableValue) {
+            $override = $this->override($slug, $key);
+
+            return (string) ($override ?? $value->default ?? $fallback);
+        }
+
+        if ($value === null || $value === '') {
+            return $fallback;
+        }
+
+        return (string) $value;
+    }
+
+    protected function resolveValue(string $key, string $slug): mixed
+    {
+        $value = ($this->class)::{$key}();
+
+        if ($value instanceof EditableValue) {
+            return $this->override($slug, $key) ?? $value->default;
+        }
+
+        return $value;
+    }
+
+    protected function aliasesSingularName(): bool
+    {
+        return $this->methodDeclaredOn($this->class, 'name') === Form::class;
+    }
+
+    protected function aliasesName(): bool
+    {
+        return $this->methodDeclaredOn($this->class, 'title') === Form::class;
+    }
+
+    /**
+     * @param  class-string  $class
+     */
+    protected function methodDeclaredOn(string $class, string $method): string
+    {
+        return (new ReflectionMethod($class, $method))->getDeclaringClass()->getName();
+    }
+
+    protected function looksLikeSlug(string $value): bool
+    {
+        return (bool) preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $value);
+    }
+
+    protected static function override(string $slug, string $key): mixed
     {
         if (! app()->bound('db')) {
             return null;
@@ -290,7 +404,7 @@ class FormDefinition
 
         try {
             $setting = FormSetting::query()
-                ->where('form_name', $name)
+                ->where('form_name', $slug)
                 ->where('key', $key)
                 ->first();
         } catch (\Throwable) {

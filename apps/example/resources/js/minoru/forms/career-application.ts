@@ -19,7 +19,7 @@ export type CareerApplicationStored = {
 export type CareerApplicationErrors = Partial<Record<keyof CareerApplicationData, string>>
 
 export const careerApplicationForm = {
-  name: 'career-application',
+  slug: 'career-application',
   hasFiles: true,
   endpoints: {
     show: '/minoru/forms/career-application',

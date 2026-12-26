@@ -31,7 +31,7 @@ class MakeFormCommand extends Command
 
         $stub = File::get(__DIR__.'/../../resources/stubs/form.stub.php');
         $contents = str_replace(
-            ['{{ namespace }}', '{{ class }}', '{{ name }}', '{{ title }}'],
+            ['{{ namespace }}', '{{ class }}', '{{ slug }}', '{{ name }}'],
             [$namespace, $class, Str::kebab($class), Str::headline($class)],
             $stub,
         );

@@ -11,12 +11,7 @@ use Minoru\Laravel\Forms\Form;
 
 class StudioContact extends Form
 {
-    public static function name(): string
-    {
-        return 'studio-contact';
-    }
-
-    public static function title(): string|EditableValue
+    public static function singularName(): string|EditableValue
     {
         return static::editable('string', 'Studio contact');
     }

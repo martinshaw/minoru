@@ -8,7 +8,19 @@ abstract class Setting
 {
     public static function name(): string
     {
-        return Str::headline(str_replace('-', ' ', static::slug()));
+        return static::singularName();
+    }
+
+    public static function singularName(): string
+    {
+        $class = Str::replaceLast('Setting', '', class_basename(static::class));
+
+        return Str::headline($class !== '' ? $class : class_basename(static::class));
+    }
+
+    public static function pluralName(): string
+    {
+        return Str::plural(static::singularName());
     }
 
     public static function slug(): string

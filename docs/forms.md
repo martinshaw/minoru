@@ -12,7 +12,7 @@ use Minoru\Laravel\Forms\Form;
 
 class StudioContact extends Form
 {
-    public static function name(): string
+    public static function slug(): string
     {
         return 'studio-contact';
     }
@@ -31,8 +31,11 @@ class StudioContact extends Form
 
 | Method | Default |
 | --- | --- |
-| `name()` | Kebab case class name |
-| `title()` | Headline inferred from the name |
+| `slug()` | Kebab case class name |
+| `name()` | Alias of `singularName()` |
+| `singularName()` | Headline inferred from the class name |
+| `pluralName()` | Plural of the singular name |
+| `title()` | Alias of `name()` |
 | `description()` | Empty |
 | `canCreateResponse()` | `true` |
 | `authGuards()` | None |
@@ -42,12 +45,12 @@ class StudioContact extends Form
 | `beforeValidate()` / `beforeStore()` | Return the data unchanged |
 | `canDeleteResponse()` | `true` |
 
-The Forms index lists name, response count, and whether the form accepts responses. Breadcrumbs and the view page title use the form title. The view page shows only the definition fields that return an editable value. Response table cells for select and radio fields show the option caption, with the stored value in small text underneath. Opening a response shows every submitted field, with option labels and uploaded file names. Export downloads the current response list as CSV or Excel, including every submitted field.
+The Forms index lists name, response count, and whether the form accepts responses. Breadcrumbs and the view page title use the form name. The responses list uses the plural name. The view page shows only the definition fields that return an editable value. Response table cells for select and radio fields show the option caption, with the stored value in small text underneath. Opening a response shows every submitted field, with option labels and uploaded file names. Export downloads the current response list as CSV or Excel, including every submitted field.
 
 ## Editable values
 
 ```php
-public static function title(): string|EditableValue
+public static function singularName(): string|EditableValue
 {
     return static::editable('string', 'Studio contact');
 }
@@ -65,4 +68,4 @@ Responses are available under `/minoru/forms/{form}`:
 
 Create and update accept Laravel precognition. Create accepts an `Idempotency-Key` header.
 
-`MinoruForm::findOrFail($name)` returns the same definition for an Inertia page. `Form`, `FormResponse`, and `FormSetting` are the Eloquent models. See [PHP models, support classes, and facades](php.md).
+`MinoruForm::findOrFail($slug)` returns the same definition for an Inertia page. `Form`, `FormResponse`, and `FormSetting` are the Eloquent models. See [PHP models, support classes, and facades](php.md).

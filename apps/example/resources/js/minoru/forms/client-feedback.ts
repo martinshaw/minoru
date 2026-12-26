@@ -13,7 +13,7 @@ export type ClientFeedbackStored = {
 export type ClientFeedbackErrors = Partial<Record<keyof ClientFeedbackData, string>>
 
 export const clientFeedbackForm = {
-  name: 'client-feedback',
+  slug: 'client-feedback',
   hasFiles: false,
   endpoints: {
     show: '/minoru/forms/client-feedback',

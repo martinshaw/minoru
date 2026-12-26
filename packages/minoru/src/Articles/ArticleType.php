@@ -8,7 +8,17 @@ abstract class ArticleType
 {
     public static function name(): string
     {
-        return Str::headline(str_replace('-', ' ', static::slug()));
+        return static::singularName();
+    }
+
+    public static function singularName(): string
+    {
+        return Str::headline(class_basename(static::class));
+    }
+
+    public static function pluralName(): string
+    {
+        return Str::plural(static::singularName());
     }
 
     public static function slug(): string

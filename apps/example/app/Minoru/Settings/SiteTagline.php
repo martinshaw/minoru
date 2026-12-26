@@ -6,7 +6,7 @@ use Minoru\Laravel\Settings\Setting;
 
 class SiteTagline extends Setting
 {
-    public static function name(): string
+    public static function singularName(): string
     {
         return 'Site tagline';
     }

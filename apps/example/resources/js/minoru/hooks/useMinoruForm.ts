@@ -22,7 +22,7 @@ export type MinoruFormErrors = {
   'studio-contact': StudioContactErrors
 }
 
-export type MinoruFormName = keyof MinoruFormData
+export type MinoruFormSlug = keyof MinoruFormData
 
 type MinoruFormHook<Data, Errors> = {
   data: Data
@@ -40,7 +40,7 @@ type MinoruFormHook<Data, Errors> = {
   validate: () => ReturnType<typeof minoruRequest>
 }
 
-function bindForm<Data>(name: string, form: { data: Data, errors: unknown, setData: unknown, reset: () => void, clearErrors: () => void, setError: (field: string, message: string) => void }, files: boolean): MinoruFormHook<Data, Partial<Record<keyof Data & string, string>>> {
+function bindForm<Data>(slug: string, form: { data: Data, errors: unknown, setData: unknown, reset: () => void, clearErrors: () => void, setError: (field: string, message: string) => void }, files: boolean): MinoruFormHook<Data, Partial<Record<keyof Data & string, string>>> {
   return {
     data: form.data,
     errors: form.errors as Partial<Record<keyof Data & string, string>>,
@@ -49,25 +49,25 @@ function bindForm<Data>(name: string, form: { data: Data, errors: unknown, setDa
     clearErrors: form.clearErrors,
     setError: form.setError,
     create: (idempotencyKey?: string) =>
-      minoruRequest('post', `/minoru/forms/${name}/responses`, form.data as Record<string, unknown>, {
+      minoruRequest('post', `/minoru/forms/${slug}/responses`, form.data as Record<string, unknown>, {
         hasFiles: files,
         idempotencyKey,
         setError: form.setError,
         clearErrors: form.clearErrors,
       }),
     update: (id: number) =>
-      minoruRequest('patch', `/minoru/forms/${name}/responses/${id}`, form.data as Record<string, unknown>, {
+      minoruRequest('patch', `/minoru/forms/${slug}/responses/${id}`, form.data as Record<string, unknown>, {
         hasFiles: files,
         setError: form.setError,
         clearErrors: form.clearErrors,
       }),
     destroy: (id: number) =>
-      minoruRequest('delete', `/minoru/forms/${name}/responses/${id}`, {}, {
+      minoruRequest('delete', `/minoru/forms/${slug}/responses/${id}`, {}, {
         hasFiles: false,
         clearErrors: form.clearErrors,
       }),
     validate: () =>
-      minoruRequest('post', `/minoru/forms/${name}/responses`, form.data as Record<string, unknown>, {
+      minoruRequest('post', `/minoru/forms/${slug}/responses`, form.data as Record<string, unknown>, {
         hasFiles: files,
         precognitive: true,
         setError: form.setError,
@@ -76,14 +76,14 @@ function bindForm<Data>(name: string, form: { data: Data, errors: unknown, setDa
   }
 }
 
-export function useMinoruForm(name: 'career-application', initial?: Partial<CareerApplicationData>): MinoruFormHook<CareerApplicationData, CareerApplicationErrors>
-export function useMinoruForm(name: 'client-feedback', initial?: Partial<ClientFeedbackData>): MinoruFormHook<ClientFeedbackData, ClientFeedbackErrors>
-export function useMinoruForm(name: 'newsletter-signup', initial?: Partial<NewsletterSignupData>): MinoruFormHook<NewsletterSignupData, NewsletterSignupErrors>
-export function useMinoruForm(name: 'project-brief', initial?: Partial<ProjectBriefData>): MinoruFormHook<ProjectBriefData, ProjectBriefErrors>
-export function useMinoruForm(name: 'studio-contact', initial?: Partial<StudioContactData>): MinoruFormHook<StudioContactData, StudioContactErrors>
+export function useMinoruForm(slug: 'career-application', initial?: Partial<CareerApplicationData>): MinoruFormHook<CareerApplicationData, CareerApplicationErrors>
+export function useMinoruForm(slug: 'client-feedback', initial?: Partial<ClientFeedbackData>): MinoruFormHook<ClientFeedbackData, ClientFeedbackErrors>
+export function useMinoruForm(slug: 'newsletter-signup', initial?: Partial<NewsletterSignupData>): MinoruFormHook<NewsletterSignupData, NewsletterSignupErrors>
+export function useMinoruForm(slug: 'project-brief', initial?: Partial<ProjectBriefData>): MinoruFormHook<ProjectBriefData, ProjectBriefErrors>
+export function useMinoruForm(slug: 'studio-contact', initial?: Partial<StudioContactData>): MinoruFormHook<StudioContactData, StudioContactErrors>
 
-export function useMinoruForm<Name extends MinoruFormName>(name: Name, initial: Partial<MinoruFormData[Name]> = {}): MinoruFormHook<MinoruFormData[Name], MinoruFormErrors[Name]> {
-  if (name === 'career-application') {
+export function useMinoruForm<Slug extends MinoruFormSlug>(slug: Slug, initial: Partial<MinoruFormData[Slug]> = {}): MinoruFormHook<MinoruFormData[Slug], MinoruFormErrors[Slug]> {
+  if (slug === 'career-application') {
     return bindForm('career-application', useForm<CareerApplicationData>({
       name: '',
       email: '',
@@ -91,27 +91,27 @@ export function useMinoruForm<Name extends MinoruFormName>(name: Name, initial: 
       note: '',
       cv: null,
       ...(initial as Partial<CareerApplicationData>),
-    }), true) as unknown as MinoruFormHook<MinoruFormData[Name], MinoruFormErrors[Name]>
+    }), true) as unknown as MinoruFormHook<MinoruFormData[Slug], MinoruFormErrors[Slug]>
   }
 
-  if (name === 'client-feedback') {
+  if (slug === 'client-feedback') {
     return bindForm('client-feedback', useForm<ClientFeedbackData>({
       rating: '',
       comment: '',
       follow_up: false,
       ...(initial as Partial<ClientFeedbackData>),
-    }), false) as unknown as MinoruFormHook<MinoruFormData[Name], MinoruFormErrors[Name]>
+    }), false) as unknown as MinoruFormHook<MinoruFormData[Slug], MinoruFormErrors[Slug]>
   }
 
-  if (name === 'newsletter-signup') {
+  if (slug === 'newsletter-signup') {
     return bindForm('newsletter-signup', useForm<NewsletterSignupData>({
       email: '',
       topic: '',
       ...(initial as Partial<NewsletterSignupData>),
-    }), false) as unknown as MinoruFormHook<MinoruFormData[Name], MinoruFormErrors[Name]>
+    }), false) as unknown as MinoruFormHook<MinoruFormData[Slug], MinoruFormErrors[Slug]>
   }
 
-  if (name === 'project-brief') {
+  if (slug === 'project-brief') {
     return bindForm('project-brief', useForm<ProjectBriefData>({
       name: '',
       email: '',
@@ -122,10 +122,10 @@ export function useMinoruForm<Name extends MinoruFormName>(name: Name, initial: 
       summary: '',
       brief: null,
       ...(initial as Partial<ProjectBriefData>),
-    }), true) as unknown as MinoruFormHook<MinoruFormData[Name], MinoruFormErrors[Name]>
+    }), true) as unknown as MinoruFormHook<MinoruFormData[Slug], MinoruFormErrors[Slug]>
   }
 
-  if (name === 'studio-contact') {
+  if (slug === 'studio-contact') {
     return bindForm('studio-contact', useForm<StudioContactData>({
       name: '',
       email: '',
@@ -133,8 +133,8 @@ export function useMinoruForm<Name extends MinoruFormName>(name: Name, initial: 
       message: '',
       subscribe: false,
       ...(initial as Partial<StudioContactData>),
-    }), false) as unknown as MinoruFormHook<MinoruFormData[Name], MinoruFormErrors[Name]>
+    }), false) as unknown as MinoruFormHook<MinoruFormData[Slug], MinoruFormErrors[Slug]>
   }
 
-  throw new Error(`Unknown Minoru form: ${name}`)
+  throw new Error(`Unknown Minoru form: ${slug}`)
 }

@@ -8,6 +8,7 @@ use Minoru\Laravel\Filament\Resources\Forms\RelationManagers\ResponsesRelationMa
 use Minoru\Laravel\Forms\FormDefinition;
 use Minoru\Laravel\Forms\FormRegistry;
 use Minoru\Laravel\Models\Form;
+use Minoru\Laravel\Tests\Fixtures\Forms\CareerApplicationForm;
 use Minoru\Laravel\Tests\Fixtures\Forms\ContactForm;
 use Minoru\Laravel\Tests\Fixtures\User;
 
@@ -27,7 +28,16 @@ it('hides the forms navigation when no form classes exist', function () {
 it('infers defaults from the form class', function () {
     $definition = FormDefinition::forClass(ContactForm::class);
 
-    expect($definition->title())->toBe('Contact')
+    $career = FormDefinition::forClass(CareerApplicationForm::class);
+
+    expect($definition->slug())->toBe('contact')
+        ->and($definition->name())->toBe('Contact')
+        ->and($definition->singularName())->toBe('Contact')
+        ->and($definition->pluralName())->toBe('Contacts')
+        ->and($definition->title())->toBe('Contact')
+        ->and($career->slug())->toBe('career-application')
+        ->and($career->name())->toBe('Career Application')
+        ->and($career->pluralName())->toBe('Career Applications')
         ->and($definition->description())->toBe('')
         ->and($definition->canCreateResponse())->toBeTrue()
         ->and($definition->authGuards())->toBe([]);
@@ -43,7 +53,7 @@ it('hides form settings that are not editable and omits the section preamble', f
 
     $contact = $this->actingAs($user)->get('/client/forms/contact');
     $contact->assertOk()
-        ->assertSee('Title')
+        ->assertSee('Name')
         ->assertDontSee('Can create response')
         ->assertDontSee('Auth guards')
         ->assertDontSee('Response table columns')
@@ -88,11 +98,11 @@ it('shows an option caption and the stored value in response table cells', funct
 it('persists client overrides for editable values', function () {
     $definition = FormDefinition::forClass(ContactForm::class);
 
-    expect($definition->isEditable('title'))->toBeTrue()
+    expect($definition->isEditable('singularName'))->toBeTrue()
         ->and($definition->isEditable('description'))->toBeFalse();
 
     $definition->saveOverrides([
-        'title' => 'Studio contact',
+        'singularName' => 'Studio contact',
         'description' => 'ignored',
     ]);
 
@@ -122,7 +132,7 @@ it('uses the form title in the view page title and breadcrumb', function () {
         ->and($page->getContent())->toContain('href="http://localhost/client/forms/contact"');
 
     FormDefinition::forClass(ContactForm::class)->saveOverrides([
-        'title' => 'Studio contact',
+        'singularName' => 'Studio contact',
     ]);
     app()->forgetInstance(FormRegistry::class);
 

@@ -33,7 +33,7 @@ class Form extends Model
 
     public function getTitleAttribute(): string
     {
-        return $this->definition()->title();
+        return $this->definition()->name();
     }
 
     public function getDescriptionAttribute(): string

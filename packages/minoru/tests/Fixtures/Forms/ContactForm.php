@@ -17,12 +17,7 @@ class ContactForm extends Form
     /** @var list<string> */
     public static array $hooks = [];
 
-    public static function name(): string
-    {
-        return 'contact';
-    }
-
-    public static function title(): string|EditableValue
+    public static function singularName(): string|EditableValue
     {
         return static::editable('string', 'Contact');
     }

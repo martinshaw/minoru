@@ -26,6 +26,16 @@ class SettingDefinition
         return $this->class::name();
     }
 
+    public function singularName(): string
+    {
+        return $this->class::singularName();
+    }
+
+    public function pluralName(): string
+    {
+        return $this->class::pluralName();
+    }
+
     public function slug(): string
     {
         return $this->class::slug();
@@ -113,6 +123,8 @@ class SettingDefinition
         return [
             'slug' => $this->slug(),
             'name' => $this->name(),
+            'singularName' => $this->singularName(),
+            'pluralName' => $this->pluralName(),
             'type' => $this->type(),
             'description' => $this->description(),
             'value' => $this->value(),

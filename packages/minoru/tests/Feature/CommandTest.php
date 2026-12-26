@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\File;
+use Minoru\Laravel\Forms\FormDefinition;
 use Minoru\Laravel\Tests\Fixtures\Forms\ContactForm;
 
 it('generates typed hooks for discovered forms', function () {
@@ -13,11 +14,12 @@ it('generates typed hooks for discovered forms', function () {
         ->and(File::get($output.'/hooks/useMinoruForm.ts'))
         ->toContain('export function useMinoruForm')
         ->toContain("'contact': ContactData")
-        ->toContain("export function useMinoruForm(name: 'contact'")
+        ->toContain("export function useMinoruForm(slug: 'contact'")
         ->toContain("from '@inertiajs/react'")
         ->and(File::get($output.'/forms/career-application.ts'))
         ->toContain('resume: File | null')
         ->toContain('MinoruStoredFile')
+        ->toContain("slug: 'career-application'")
         ->and(File::get($output.'/hooks/useMinoruForm.ts'))
         ->toContain("bindForm('career-application'")
         ->toContain(', true)')
@@ -47,6 +49,7 @@ it('scaffolds a form class', function () {
 
     expect(File::get($directory.'/StudioContact.php'))
         ->toContain('class StudioContact extends Form')
+        ->toContain('function slug()')
         ->toContain("return 'studio-contact'");
 
     File::deleteDirectory($directory);
@@ -59,5 +62,10 @@ it('reports discovered forms', function () {
 });
 
 it('keeps contact defaults available to commands', function () {
-    expect(ContactForm::name())->toBe('contact');
+    $definition = FormDefinition::forClass(ContactForm::class);
+
+    expect(ContactForm::slug())->toBe('contact')
+        ->and($definition->name())->toBe('Contact')
+        ->and($definition->singularName())->toBe('Contact')
+        ->and($definition->pluralName())->toBe('Contacts');
 });

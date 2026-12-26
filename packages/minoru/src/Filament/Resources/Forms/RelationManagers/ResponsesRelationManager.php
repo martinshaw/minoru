@@ -16,6 +16,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 use Minoru\Laravel\Forms\SchemaField;
 use Minoru\Laravel\Models\Form;
@@ -26,6 +27,15 @@ use Minoru\Laravel\Support\ResponseWriter;
 class ResponsesRelationManager extends RelationManager
 {
     protected static string $relationship = 'responses';
+
+    public static function getTitle(Model $ownerRecord, string $pageClass): string
+    {
+        if ($ownerRecord instanceof Form) {
+            return $ownerRecord->definition()->pluralName();
+        }
+
+        return parent::getTitle($ownerRecord, $pageClass);
+    }
 
     public function table(Table $table): Table
     {
@@ -137,7 +147,7 @@ class ResponsesRelationManager extends RelationManager
                         }
 
                         return route('minoru.forms.responses.files.download', [
-                            'form' => $definition->name(),
+                            'form' => $definition->slug(),
                             'response' => $record,
                             'field' => $field->name,
                         ]);

@@ -19,7 +19,7 @@ class ResponseExporter
     public function download(FormDefinition $definition, Builder $query, string $format): StreamedResponse
     {
         $format = $format === 'xlsx' ? 'xlsx' : 'csv';
-        $filename = $definition->name().'-responses-'.now()->format('Y-m-d').'.'.$format;
+        $filename = $definition->slug().'-responses-'.now()->format('Y-m-d').'.'.$format;
 
         if ($format === 'xlsx') {
             return $this->downloadXlsx($definition, $query, $filename);

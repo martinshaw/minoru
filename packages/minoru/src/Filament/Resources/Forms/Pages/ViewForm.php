@@ -32,7 +32,10 @@ class ViewForm extends ViewRecord
         $definition = $form->definition();
 
         $this->settings = [
+            'slug' => $definition->slug(),
             'name' => $definition->name(),
+            'singularName' => $definition->singularName(),
+            'pluralName' => $definition->pluralName(),
             'title' => $definition->title(),
             'description' => $definition->description(),
             'canCreateResponse' => $definition->canCreateResponse(),
@@ -59,8 +62,14 @@ class ViewForm extends ViewRecord
 
         $components = [];
 
-        if ($definition->isEditable('title')) {
-            $components[] = TextInput::make('title');
+        if ($definition->isEditable('singularName') || $definition->isEditable('name') || $definition->isEditable('title')) {
+            $components[] = TextInput::make($definition->isEditable('singularName') ? 'singularName' : ($definition->isEditable('name') ? 'name' : 'title'))
+                ->label('Name');
+        }
+
+        if ($definition->isEditable('pluralName')) {
+            $components[] = TextInput::make('pluralName')
+                ->label('Plural name');
         }
 
         if ($definition->isEditable('description')) {

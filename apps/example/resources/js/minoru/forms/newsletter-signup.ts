@@ -11,7 +11,7 @@ export type NewsletterSignupStored = {
 export type NewsletterSignupErrors = Partial<Record<keyof NewsletterSignupData, string>>
 
 export const newsletterSignupForm = {
-  name: 'newsletter-signup',
+  slug: 'newsletter-signup',
   hasFiles: false,
   endpoints: {
     show: '/minoru/forms/newsletter-signup',

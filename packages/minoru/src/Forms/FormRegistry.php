@@ -19,10 +19,10 @@ class FormRegistry
 
         foreach ($this->discovery->classes() as $class) {
             $definition = FormDefinition::forClass($class);
-            $seen[] = $definition->name();
+            $seen[] = $definition->slug();
 
             Form::query()->updateOrCreate(
-                ['name' => $definition->name()],
+                ['name' => $definition->slug()],
                 ['class_name' => $class],
             );
         }
@@ -50,21 +50,21 @@ class FormRegistry
 
         foreach ($this->discovery->classes() as $class) {
             $definition = FormDefinition::forClass($class);
-            $definitions[$definition->name()] = $definition;
+            $definitions[$definition->slug()] = $definition;
         }
 
         return $this->definitions = $definitions;
     }
 
-    public function definition(string $name): FormDefinition
+    public function definition(string $slug): FormDefinition
     {
         $definitions = $this->definitions();
 
-        if (! isset($definitions[$name])) {
+        if (! isset($definitions[$slug])) {
             abort(404, 'Form not found.');
         }
 
-        return $definitions[$name];
+        return $definitions[$slug];
     }
 
     public function hasForms(): bool
@@ -75,8 +75,8 @@ class FormRegistry
     /**
      * @return class-string<Form>|null
      */
-    public function classFor(string $name): ?string
+    public function classFor(string $slug): ?string
     {
-        return $this->definitions()[$name]->class ?? null;
+        return $this->definitions()[$slug]->class ?? null;
     }
 }

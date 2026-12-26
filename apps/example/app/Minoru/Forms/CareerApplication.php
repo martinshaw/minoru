@@ -10,12 +10,7 @@ use Minoru\Laravel\Forms\Form;
 
 class CareerApplication extends Form
 {
-    public static function name(): string
-    {
-        return 'career-application';
-    }
-
-    public static function title(): string
+    public static function singularName(): string
     {
         return 'Career application';
     }

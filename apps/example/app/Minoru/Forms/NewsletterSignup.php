@@ -9,12 +9,7 @@ use Minoru\Laravel\Models\FormResponse;
 
 class NewsletterSignup extends Form
 {
-    public static function name(): string
-    {
-        return 'newsletter-signup';
-    }
-
-    public static function title(): string
+    public static function singularName(): string
     {
         return 'Newsletter signup';
     }

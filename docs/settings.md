@@ -11,7 +11,7 @@ use Minoru\Laravel\Settings\Setting;
 
 class SiteName extends Setting
 {
-    public static function name(): string
+    public static function singularName(): string
     {
         return 'Site name';
     }
@@ -57,7 +57,9 @@ Discovery paths live in `config/minoru.php`:
 
 | Method | Default |
 | --- | --- |
-| `name()` | Headline inferred from the slug |
+| `name()` | Alias of `singularName()` |
+| `singularName()` | Headline inferred from the class name |
+| `pluralName()` | Plural of the singular name |
 | `slug()` | Kebab case class name, without a trailing `Setting` |
 | `type()` | `string` |
 | `description()` | Empty |
@@ -87,4 +89,4 @@ MinoruSetting::all();
 - `GET /minoru/settings` returns public settings
 - `GET /minoru/settings/{slug}` returns one public setting
 
-Each response includes `slug`, `name`, `type`, `description`, and the resolved `value`. Private settings are omitted from the list. A request for a private slug returns 404.
+Each response includes `slug`, `name`, `singularName`, `pluralName`, `type`, `description`, and the resolved `value`. Private settings are omitted from the list. A request for a private slug returns 404.

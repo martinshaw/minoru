@@ -17,9 +17,9 @@ class FormReader
      *
      * @return array<string, mixed>|null
      */
-    public function find(string $name): ?array
+    public function find(string $slug): ?array
     {
-        $definition = $this->registry->definitions()[$name] ?? null;
+        $definition = $this->registry->definitions()[$slug] ?? null;
 
         return $definition?->toFrontend();
     }
@@ -27,9 +27,9 @@ class FormReader
     /**
      * @return array<string, mixed>
      */
-    public function findOrFail(string $name): array
+    public function findOrFail(string $slug): array
     {
-        $definition = $this->find($name);
+        $definition = $this->find($slug);
 
         if ($definition === null) {
             abort(404, 'Form not found.');
@@ -50,7 +50,7 @@ class FormReader
     }
 
     /**
-     * Form definitions whose name or title contains the query.
+     * Form definitions whose slug, name, or title contains the query.
      *
      * @return list<array<string, mixed>>
      */
@@ -65,7 +65,10 @@ class FormReader
         return array_values(array_filter(
             $this->all(),
             function (array $definition) use ($needle): bool {
-                return str_contains(mb_strtolower($definition['name']), $needle)
+                return str_contains(mb_strtolower((string) ($definition['slug'] ?? '')), $needle)
+                    || str_contains(mb_strtolower($definition['name']), $needle)
+                    || str_contains(mb_strtolower((string) ($definition['singularName'] ?? '')), $needle)
+                    || str_contains(mb_strtolower((string) ($definition['pluralName'] ?? '')), $needle)
                     || str_contains(mb_strtolower($definition['title']), $needle);
             },
         ));
