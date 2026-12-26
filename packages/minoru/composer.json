@@ -1,6 +1,6 @@
 {
     "name": "martinshaw/minoru",
-    "version": "0.3.4",
+    "version": "0.3.5",
     "description": "Generate simple, fast and powerful CMS functionality for your Laravel application. Forms, Filament panel, and typed frontend hooks.",
     "type": "library",
     "license": "proprietary",

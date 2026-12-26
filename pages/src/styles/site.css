@@ -6,6 +6,17 @@
     font-display: swap;
 }
 
+@font-face {
+    font-family: "Nineties Headliner";
+    src: url("/minoru/fonts/NinetiesHeadliner-Regular.woff2") format("woff2"),
+        url("/minoru/fonts/NinetiesHeadliner-Regular.woff") format("woff"),
+        url("/minoru/fonts/NinetiesHeadliner-Regular.otf") format("opentype"),
+        url("/minoru/fonts/NinetiesHeadliner-Regular.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: block;
+}
+
 :root {
     --bg: #070707;
     --fg: #f4f1e8;
@@ -66,23 +77,27 @@ article {
 
 article h1 {
     margin: 0 0 18px;
-    font-size: clamp(42px, 7vw, 76px);
-    font-weight: 700;
-    letter-spacing: -0.055em;
-    line-height: 0.9;
+    font-family: "Nineties Headliner", Syne, sans-serif;
+    font-size: clamp(48px, 7vw, 84px);
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    line-height: 0.92;
 }
 
 article h2 {
     margin: 40px 0 10px;
-    font-size: 22px;
-    font-weight: 700;
-    letter-spacing: -0.03em;
+    font-family: "Nineties Headliner", Syne, sans-serif;
+    font-size: 28px;
+    font-weight: 400;
+    letter-spacing: 0.01em;
 }
 
 article h3 {
     margin: 28px 0 8px;
-    font-size: 16px;
-    letter-spacing: -0.02em;
+    font-family: "Nineties Headliner", Syne, sans-serif;
+    font-size: 20px;
+    font-weight: 400;
+    letter-spacing: 0.01em;
 }
 
 article p,
@@ -189,10 +204,11 @@ th {
 
 .home h1 {
     margin: 0;
-    font-size: clamp(56px, 16vw, 168px);
-    font-weight: 800;
-    letter-spacing: -0.07em;
-    line-height: 0.8;
+    font-family: "Nineties Headliner", Syne, sans-serif;
+    font-size: clamp(64px, 16vw, 176px);
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    line-height: 0.86;
 }
 
 .lede {
@@ -226,12 +242,6 @@ th {
     width: min(320px, 100%);
     padding-bottom: 8px;
     border-bottom: 1px solid var(--line);
-}
-
-.note {
-    margin: 28px 0 0;
-    color: var(--muted);
-    font-size: 13px;
 }
 
 @media (max-width: 640px) {
