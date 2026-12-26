@@ -27,7 +27,7 @@ class FormResponseController extends Controller
     public function show(string $form, FormResponse $response, Request $request, FormRegistry $registry, ResponseWriter $writer, Lifecycle $lifecycle): JsonResponse
     {
         $definition = $registry->definition($form);
-        $this->assertBelongs($definition->name(), $response);
+        $this->assertBelongs($definition->slug(), $response);
         $writer->authorize($definition, $request, $response);
         $lifecycle->run($definition, $response, 'retrieved');
 
@@ -37,7 +37,7 @@ class FormResponseController extends Controller
     public function update(string $form, FormResponse $response, UpdateFormResponseRequest $request, FormRegistry $registry, ResponseWriter $writer): JsonResponse
     {
         $definition = $registry->definition($form);
-        $this->assertBelongs($definition->name(), $response);
+        $this->assertBelongs($definition->slug(), $response);
         $writer->authorize($definition, $request, $response, true);
 
         $updated = $writer->update($definition, $response, $request->all());
@@ -48,7 +48,7 @@ class FormResponseController extends Controller
     public function destroy(string $form, FormResponse $response, Request $request, FormRegistry $registry, ResponseWriter $writer): JsonResponse
     {
         $definition = $registry->definition($form);
-        $this->assertBelongs($definition->name(), $response);
+        $this->assertBelongs($definition->slug(), $response);
         $writer->authorize($definition, $request, $response, true);
         $writer->delete($definition, $response);
 

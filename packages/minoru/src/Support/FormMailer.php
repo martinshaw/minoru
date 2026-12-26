@@ -38,7 +38,7 @@ class FormMailer
             $pending->sendNow($mailable);
         } catch (\Throwable $exception) {
             Log::error('Minoru failed to forward a form response.', [
-                'form' => $definition->name(),
+                'form' => $definition->slug(),
                 'response_id' => $response->id,
                 'message' => $exception->getMessage(),
             ]);

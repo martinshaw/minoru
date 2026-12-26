@@ -12,12 +12,7 @@ use Minoru\Laravel\Forms\Form;
 
 class ProjectBrief extends Form
 {
-    public static function name(): string
-    {
-        return 'project-brief';
-    }
-
-    public static function title(): string
+    public static function singularName(): string
     {
         return 'Project brief';
     }

@@ -10,12 +10,7 @@ use Minoru\Laravel\Models\FormResponse;
 
 class ClientFeedback extends Form
 {
-    public static function name(): string
-    {
-        return 'client-feedback';
-    }
-
-    public static function title(): string
+    public static function singularName(): string
     {
         return 'Client feedback';
     }

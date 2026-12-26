@@ -37,7 +37,7 @@ class FormResource extends Resource
             return parent::getRecordTitle($record);
         }
 
-        return $record->definition()->title();
+        return $record->definition()->name();
     }
 
     public static function shouldRegisterNavigation(): bool
@@ -61,7 +61,7 @@ class FormResource extends Resource
             ->columns([
                 TextColumn::make('title')
                     ->label('Name')
-                    ->getStateUsing(fn (Form $record): string => $record->definition()->title())
+                    ->getStateUsing(fn (Form $record): string => $record->definition()->name())
                     ->searchable(),
                 TextColumn::make('responses_count')
                     ->label('Number of Responses')

@@ -7,14 +7,14 @@ use Minoru\Laravel\Forms\Form;
 
 class {{ class }} extends Form
 {
-    public static function name(): string
+    public static function slug(): string
     {
-        return '{{ name }}';
+        return '{{ slug }}';
     }
 
-    public static function title(): string
+    public static function singularName(): string
     {
-        return '{{ title }}';
+        return '{{ name }}';
     }
 
     public static function schema(): array
@@ -25,6 +25,7 @@ class {{ class }} extends Form
         ];
     }
 
+    // public static function pluralName(): string { return parent::pluralName(); }
     // public static function description(): string { return ''; }
     // public static function canCreateResponse(): bool { return true; }
     // public static function authGuards(): array { return []; }

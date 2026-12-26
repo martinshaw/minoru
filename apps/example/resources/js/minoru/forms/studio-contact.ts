@@ -17,7 +17,7 @@ export type StudioContactStored = {
 export type StudioContactErrors = Partial<Record<keyof StudioContactData, string>>
 
 export const studioContactForm = {
-  name: 'studio-contact',
+  slug: 'studio-contact',
   hasFiles: false,
   endpoints: {
     show: '/minoru/forms/studio-contact',

@@ -6,7 +6,7 @@ use Minoru\Laravel\Articles\ArticleType;
 
 class {{ class }} extends ArticleType
 {
-    public static function name(): string
+    public static function singularName(): string
     {
         return '{{ name }}';
     }

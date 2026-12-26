@@ -31,7 +31,7 @@ class ResponseWriter
 
         if (is_string($idempotencyKey) && $idempotencyKey !== '') {
             $existing = FormResponse::query()
-                ->where('form_name', $definition->name())
+                ->where('form_name', $definition->slug())
                 ->where('idempotency_key', $idempotencyKey)
                 ->first();
 
@@ -47,7 +47,7 @@ class ResponseWriter
         $validated = $this->files->storeIncoming($definition, $validated);
 
         $response = new FormResponse([
-            'form_name' => $definition->name(),
+            'form_name' => $definition->slug(),
             'data' => $validated,
             'user_id' => $request->user()?->id,
             'ip_address' => $request->ip(),

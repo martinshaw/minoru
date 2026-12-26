@@ -30,8 +30,8 @@ class GenerateCommand extends Command
         }
 
         foreach ($registry->definitions() as $definition) {
-            $slug = $definition->name();
-            File::put($output.'/forms/'.$slug.'.ts', $this->formModule($definition->name(), $definition->fields(), $definition->hasFileFields()));
+            $slug = $definition->slug();
+            File::put($output.'/forms/'.$slug.'.ts', $this->formModule($definition->slug(), $definition->fields(), $definition->hasFileFields()));
             $this->line("Generated {$slug}");
         }
 
@@ -86,7 +86,7 @@ export type {$this->typeName($name)}Stored = {
 export type {$this->typeName($name)}Errors = Partial<Record<keyof {$this->typeName($name)}Data, string>>
 
 export const {$this->constName($name)} = {
-  name: '{$name}',
+  slug: '{$name}',
   hasFiles: {$hasFilesLiteral},
   endpoints: {
     show: '/minoru/forms/{$name}',
@@ -265,17 +265,17 @@ TS;
         $branches = [];
 
         foreach ($registry->definitions() as $definition) {
-            $slug = $definition->name();
+            $slug = $definition->slug();
             $type = $this->typeName($slug);
             $imports[] = "import type { {$type}Data, {$type}Errors } from '../forms/{$slug}'";
             $dataMap[] = "  '{$slug}': {$type}Data";
             $errorMap[] = "  '{$slug}': {$type}Errors";
-            $overloads[] = "export function useMinoruForm(name: '{$slug}', initial?: Partial<{$type}Data>): MinoruFormHook<{$type}Data, {$type}Errors>";
+            $overloads[] = "export function useMinoruForm(slug: '{$slug}', initial?: Partial<{$type}Data>): MinoruFormHook<{$type}Data, {$type}Errors>";
             $fields = [];
             foreach ($definition->fields() as $field) {
                 $fields[] = "      {$field->name}: {$this->defaultValue($field)},";
             }
-            $branches[] = "  if (name === '{$slug}') {\n    return bindForm('{$slug}', useForm<{$type}Data>({\n".implode("\n", $fields)."\n      ...(initial as Partial<{$type}Data>),\n    }), ".$this->bool($definition->hasFileFields()).") as unknown as MinoruFormHook<MinoruFormData[Name], MinoruFormErrors[Name]>\n  }";
+            $branches[] = "  if (slug === '{$slug}') {\n    return bindForm('{$slug}', useForm<{$type}Data>({\n".implode("\n", $fields)."\n      ...(initial as Partial<{$type}Data>),\n    }), ".$this->bool($definition->hasFileFields()).") as unknown as MinoruFormHook<MinoruFormData[Slug], MinoruFormErrors[Slug]>\n  }";
         }
 
         $importBlock = implode("\n", $imports);
@@ -295,7 +295,7 @@ export type MinoruFormErrors = {
 {$errorBlock}
 }
 
-export type MinoruFormName = keyof MinoruFormData
+export type MinoruFormSlug = keyof MinoruFormData
 
 type MinoruFormHook<Data, Errors> = {
   data: Data
@@ -313,7 +313,7 @@ type MinoruFormHook<Data, Errors> = {
   validate: () => ReturnType<typeof minoruRequest>
 }
 
-function bindForm<Data>(name: string, form: { data: Data, errors: unknown, setData: unknown, reset: () => void, clearErrors: () => void, setError: (field: string, message: string) => void }, files: boolean): MinoruFormHook<Data, Partial<Record<keyof Data & string, string>>> {
+function bindForm<Data>(slug: string, form: { data: Data, errors: unknown, setData: unknown, reset: () => void, clearErrors: () => void, setError: (field: string, message: string) => void }, files: boolean): MinoruFormHook<Data, Partial<Record<keyof Data & string, string>>> {
   return {
     data: form.data,
     errors: form.errors as Partial<Record<keyof Data & string, string>>,
@@ -322,25 +322,25 @@ function bindForm<Data>(name: string, form: { data: Data, errors: unknown, setDa
     clearErrors: form.clearErrors,
     setError: form.setError,
     create: (idempotencyKey?: string) =>
-      minoruRequest('post', `/minoru/forms/\${name}/responses`, form.data as Record<string, unknown>, {
+      minoruRequest('post', `/minoru/forms/\${slug}/responses`, form.data as Record<string, unknown>, {
         hasFiles: files,
         idempotencyKey,
         setError: form.setError,
         clearErrors: form.clearErrors,
       }),
     update: (id: number) =>
-      minoruRequest('patch', `/minoru/forms/\${name}/responses/\${id}`, form.data as Record<string, unknown>, {
+      minoruRequest('patch', `/minoru/forms/\${slug}/responses/\${id}`, form.data as Record<string, unknown>, {
         hasFiles: files,
         setError: form.setError,
         clearErrors: form.clearErrors,
       }),
     destroy: (id: number) =>
-      minoruRequest('delete', `/minoru/forms/\${name}/responses/\${id}`, {}, {
+      minoruRequest('delete', `/minoru/forms/\${slug}/responses/\${id}`, {}, {
         hasFiles: false,
         clearErrors: form.clearErrors,
       }),
     validate: () =>
-      minoruRequest('post', `/minoru/forms/\${name}/responses`, form.data as Record<string, unknown>, {
+      minoruRequest('post', `/minoru/forms/\${slug}/responses`, form.data as Record<string, unknown>, {
         hasFiles: files,
         precognitive: true,
         setError: form.setError,
@@ -351,10 +351,10 @@ function bindForm<Data>(name: string, form: { data: Data, errors: unknown, setDa
 
 {$overloadBlock}
 
-export function useMinoruForm<Name extends MinoruFormName>(name: Name, initial: Partial<MinoruFormData[Name]> = {}): MinoruFormHook<MinoruFormData[Name], MinoruFormErrors[Name]> {
+export function useMinoruForm<Slug extends MinoruFormSlug>(slug: Slug, initial: Partial<MinoruFormData[Slug]> = {}): MinoruFormHook<MinoruFormData[Slug], MinoruFormErrors[Slug]> {
 {$branchBlock}
 
-  throw new Error(`Unknown Minoru form: \${name}`)
+  throw new Error(`Unknown Minoru form: \${slug}`)
 }
 
 TS;
@@ -372,6 +372,8 @@ import { useEffect, useState } from 'react'
 export type MinoruSetting = {
   slug: string
   name: string
+  singularName: string
+  pluralName: string
   type: string
   description: string
   value: unknown
@@ -418,10 +420,10 @@ TS;
 
     protected function index(FormRegistry $registry, bool $articles = false): string
     {
-        $lines = ["export * from './runtime'", "export { useMinoruForm } from './hooks/useMinoruForm'", "export { useMinoruSetting } from './hooks/useMinoruSetting'", "export type { MinoruFormData, MinoruFormErrors, MinoruFormName } from './hooks/useMinoruForm'", "export type { MinoruSetting } from './hooks/useMinoruSetting'"];
+        $lines = ["export * from './runtime'", "export { useMinoruForm } from './hooks/useMinoruForm'", "export { useMinoruSetting } from './hooks/useMinoruSetting'", "export type { MinoruFormData, MinoruFormErrors, MinoruFormSlug } from './hooks/useMinoruForm'", "export type { MinoruSetting } from './hooks/useMinoruSetting'"];
 
         foreach ($registry->definitions() as $definition) {
-            $slug = $definition->name();
+            $slug = $definition->slug();
             $lines[] = "export * from './forms/{$slug}'";
         }
 

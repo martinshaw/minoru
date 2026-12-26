@@ -8,14 +8,37 @@ use Minoru\Laravel\Models\FormResponse;
 
 abstract class Form
 {
-    public static function name(): string|EditableValue
+    public static function slug(): string|EditableValue
     {
         return Str::kebab(Str::replaceLast('Form', '', class_basename(static::class)));
     }
 
+    public static function name(): string|EditableValue
+    {
+        return static::singularName();
+    }
+
+    public static function singularName(): string|EditableValue
+    {
+        $class = Str::replaceLast('Form', '', class_basename(static::class));
+
+        return Str::headline($class !== '' ? $class : class_basename(static::class));
+    }
+
+    public static function pluralName(): string|EditableValue
+    {
+        $singular = static::singularName();
+
+        if ($singular instanceof EditableValue) {
+            $singular = $singular->default;
+        }
+
+        return Str::plural((string) $singular);
+    }
+
     public static function title(): string|EditableValue
     {
-        return Str::headline(str_replace('-', ' ', FormDefinition::rawName(static::class)));
+        return static::name();
     }
 
     public static function description(): string|EditableValue

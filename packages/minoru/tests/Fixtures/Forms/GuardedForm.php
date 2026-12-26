@@ -8,7 +8,7 @@ use Minoru\Laravel\Models\FormResponse;
 
 class GuardedForm extends Form
 {
-    public static function name(): string
+    public static function slug(): string
     {
         return 'client-feedback';
     }

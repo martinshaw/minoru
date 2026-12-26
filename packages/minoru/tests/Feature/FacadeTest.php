@@ -36,13 +36,14 @@ it('returns published article payloads for the frontend components', function ()
 });
 
 it('returns form definitions and stored responses for the frontend hooks', function () {
-    $definition = MinoruForm::find(ContactForm::name());
+    $definition = MinoruForm::find(ContactForm::slug());
 
     expect($definition)->not->toBeNull()
-        ->and($definition['name'])->toBe('contact')
+        ->and($definition['slug'])->toBe('contact')
+        ->and($definition['name'])->toBe('Contact')
         ->and($definition)->toHaveKeys(['title', 'fields', 'canCreateResponse'])
         ->and(MinoruForm::find('missing-form'))->toBeNull()
-        ->and(collect(MinoruForm::search('contact'))->pluck('name'))->toContain('contact');
+        ->and(collect(MinoruForm::search('contact'))->pluck('slug'))->toContain('contact');
 
     $response = FormResponse::query()->create([
         'form_name' => 'contact',

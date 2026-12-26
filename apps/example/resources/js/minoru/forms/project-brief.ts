@@ -25,7 +25,7 @@ export type ProjectBriefStored = {
 export type ProjectBriefErrors = Partial<Record<keyof ProjectBriefData, string>>
 
 export const projectBriefForm = {
-  name: 'project-brief',
+  slug: 'project-brief',
   hasFiles: true,
   endpoints: {
     show: '/minoru/forms/project-brief',

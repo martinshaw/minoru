@@ -28,7 +28,7 @@ class FormFileStore
                     $this->deleteValue($existing->field($field->name));
                 }
 
-                $data[$field->name] = $this->storeFile($definition->name(), $incoming);
+                $data[$field->name] = $this->storeFile($definition->slug(), $incoming);
 
                 continue;
             }
@@ -37,7 +37,7 @@ class FormFileStore
                 $stored = [];
                 foreach ($incoming as $file) {
                     if ($file instanceof UploadedFile) {
-                        $stored[] = $this->storeFile($definition->name(), $file);
+                        $stored[] = $this->storeFile($definition->slug(), $file);
                     }
                 }
                 if ($existing) {

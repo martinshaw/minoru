@@ -6,7 +6,7 @@ use Minoru\Laravel\Articles\ArticleType;
 
 class StudioNotesType extends ArticleType
 {
-    public static function name(): string
+    public static function singularName(): string
     {
         return 'Studio notes';
     }

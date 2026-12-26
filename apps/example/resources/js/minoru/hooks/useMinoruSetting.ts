@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react'
 export type MinoruSetting = {
   slug: string
   name: string
+  singularName: string
+  pluralName: string
   type: string
   description: string
   value: unknown

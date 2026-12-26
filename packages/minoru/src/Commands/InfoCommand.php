@@ -19,7 +19,7 @@ class InfoCommand extends Command
         $this->newLine();
 
         foreach ($registry->definitions() as $definition) {
-            $this->line("- {$definition->name()} ({$definition->class})");
+            $this->line("- {$definition->slug()} ({$definition->class})");
         }
 
         if ($registry->definitions() === []) {

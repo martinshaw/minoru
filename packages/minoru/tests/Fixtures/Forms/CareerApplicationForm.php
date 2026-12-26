@@ -10,11 +10,6 @@ use Minoru\Laravel\Models\FormResponse;
 
 class CareerApplicationForm extends Form
 {
-    public static function name(): string
-    {
-        return 'career-application';
-    }
-
     public static function schema(): array
     {
         return [

@@ -6,8 +6,8 @@ use Illuminate\Support\Facades\Facade;
 use Minoru\Laravel\Support\FormReader;
 
 /**
- * @method static array<string, mixed>|null find(string $name)
- * @method static array<string, mixed> findOrFail(string $name)
+ * @method static array<string, mixed>|null find(string $slug)
+ * @method static array<string, mixed> findOrFail(string $slug)
  * @method static list<array<string, mixed>> all()
  * @method static list<array<string, mixed>> search(string $query)
  * @method static array<string, mixed>|null response(string $form, int $id)

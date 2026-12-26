@@ -87,10 +87,10 @@ Pass those arrays to the Inertia page as `initial` data. The matching hook fetch
 
 | Method | Result |
 | --- | --- |
-| `find($name)` | Frontend definition from `GET /minoru/forms/{form}`, or null. |
-| `findOrFail($name)` | Frontend definition, or 404. |
+| `find($slug)` | Frontend definition from `GET /minoru/forms/{form}`, or null. |
+| `findOrFail($slug)` | Frontend definition, or 404. |
 | `all()` | Every discovered form definition. |
-| `search($query)` | Definitions whose name or title contains the query. An empty query returns every definition. |
+| `search($query)` | Definitions whose slug, name, or title contains the query. An empty query returns every definition. |
 | `response($form, $id)` | One stored response as `id`, `form`, `data`, `created_at`, and `updated_at`, or null. |
 | `responses($form, $userId = null, $limit = 20)` | Newest responses for one form. Pass a user id to limit the list to that user. |
 

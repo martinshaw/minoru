@@ -63,7 +63,7 @@ class FormResponseCreatedMail extends Mailable implements ShouldQueue
 
             if ($field->isFile() && is_array($value) && isset($value['path']) && $this->response->id) {
                 $row['url'] = route('minoru.forms.responses.files.download', [
-                    'form' => $definition->name(),
+                    'form' => $definition->slug(),
                     'response' => $this->response->id,
                     'field' => $field->name,
                 ]);

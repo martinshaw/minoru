@@ -21,7 +21,7 @@ class FormFileController extends Controller
         ResponseWriter $writer,
     ): StreamedResponse {
         $definition = $registry->definition($form);
-        abort_unless($response->form_name === $definition->name(), 404);
+        abort_unless($response->form_name === $definition->slug(), 404);
         $writer->authorize($definition, $request, $response);
 
         $value = $response->field($field);

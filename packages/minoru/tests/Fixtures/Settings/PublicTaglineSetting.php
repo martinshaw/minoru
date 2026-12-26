@@ -6,7 +6,7 @@ use Minoru\Laravel\Settings\Setting;
 
 class PublicTaglineSetting extends Setting
 {
-    public static function name(): string
+    public static function singularName(): string
     {
         return 'Public tagline';
     }
